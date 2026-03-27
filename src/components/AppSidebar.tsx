@@ -50,6 +50,7 @@ const operationalItems = [
   { title: "Pedidos", url: "/pedidos", icon: ShoppingCart },
   { title: "Horários", url: "/horarios", icon: Clock },
   { title: "Reservas", url: "/reservas", icon: CalendarDays },
+  { title: "Manual", url: "/manual", icon: BookOpen },
 ];
 
 export function AppSidebar() {

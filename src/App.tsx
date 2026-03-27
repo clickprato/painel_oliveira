@@ -60,6 +60,7 @@ function AppRoutes() {
         <Route path="/pedidos" element={isRouteRestricted("/pedidos") ? <Navigate to="/" replace /> : <Pedidos />} />
         <Route path="/horarios" element={<Horarios />} />
         <Route path="/reservas" element={isRouteRestricted("/reservas", isAdmin) ? <Navigate to="/" replace /> : <Reservas />} />
+        <Route path="/manual" element={<Manual />} />
         <Route path="/auth" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
