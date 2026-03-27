@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.4"
+    PostgrestVersion: "14.1"
   }
   public: {
     Tables: {
@@ -56,6 +56,7 @@ export type Database = {
       bebidas: {
         Row: {
           created_at: string
+          disponivel: boolean
           id: number
           nome: string | null
           tamanho: string | null
@@ -64,6 +65,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          disponivel?: boolean
           id?: number
           nome?: string | null
           tamanho?: string | null
@@ -72,6 +74,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          disponivel?: boolean
           id?: number
           nome?: string | null
           tamanho?: string | null
@@ -103,56 +106,30 @@ export type Database = {
       }
       cardapio: {
         Row: {
-          categoria_id: number | null
           created_at: string
+          descricao: string | null
           disponivel: boolean
           id: number
-          ingredientes: string | null
-          nome: string | null
-          preco_unitario: number | null
-          valor_borda_recheada: number | null
-          valor_pizza_broto_4_fatias: number | null
-          valor_pizza_gigante_12_fatias: number | null
-          valor_pizza_grande_8_fatias: number | null
-          valor_pizza_media_6_fatias: number | null
+          nome_do_prato: string | null
+          preco: number | null
         }
         Insert: {
-          categoria_id?: number | null
           created_at?: string
+          descricao?: string | null
           disponivel?: boolean
           id?: number
-          ingredientes?: string | null
-          nome?: string | null
-          preco_unitario?: number | null
-          valor_borda_recheada?: number | null
-          valor_pizza_broto_4_fatias?: number | null
-          valor_pizza_gigante_12_fatias?: number | null
-          valor_pizza_grande_8_fatias?: number | null
-          valor_pizza_media_6_fatias?: number | null
+          nome_do_prato?: string | null
+          preco?: number | null
         }
         Update: {
-          categoria_id?: number | null
           created_at?: string
+          descricao?: string | null
           disponivel?: boolean
           id?: number
-          ingredientes?: string | null
-          nome?: string | null
-          preco_unitario?: number | null
-          valor_borda_recheada?: number | null
-          valor_pizza_broto_4_fatias?: number | null
-          valor_pizza_gigante_12_fatias?: number | null
-          valor_pizza_grande_8_fatias?: number | null
-          valor_pizza_media_6_fatias?: number | null
+          nome_do_prato?: string | null
+          preco?: number | null
         }
-        Relationships: [
-          {
-            foreignKeyName: "fk_categoria"
-            columns: ["categoria_id"]
-            isOneToOne: false
-            referencedRelation: "categorias"
-            referencedColumns: ["id"]
-          },
-        ]
+        Relationships: []
       }
       categorias: {
         Row: {
@@ -256,7 +233,6 @@ export type Database = {
           distancia_maxima: number | null
           goodzap_status: string | null
           id: number
-          model: string | null
           session: string | null
           tempo_atraso_minutos: number | null
           tempo_entrega_minutos: number | null
@@ -267,7 +243,6 @@ export type Database = {
           distancia_maxima?: number | null
           goodzap_status?: string | null
           id?: number
-          model?: string | null
           session?: string | null
           tempo_atraso_minutos?: number | null
           tempo_entrega_minutos?: number | null
@@ -278,7 +253,6 @@ export type Database = {
           distancia_maxima?: number | null
           goodzap_status?: string | null
           id?: number
-          model?: string | null
           session?: string | null
           tempo_atraso_minutos?: number | null
           tempo_entrega_minutos?: number | null
@@ -715,30 +689,6 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
-        }
-        Relationships: []
-      }
-      users: {
-        Row: {
-          created_at: string
-          email: string | null
-          id: number
-          role: string | null
-          user_id: string | null
-        }
-        Insert: {
-          created_at?: string
-          email?: string | null
-          id?: number
-          role?: string | null
-          user_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          email?: string | null
-          id?: number
-          role?: string | null
-          user_id?: string | null
         }
         Relationships: []
       }
