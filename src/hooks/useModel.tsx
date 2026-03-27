@@ -10,13 +10,9 @@ export function useModel() {
   const { data: model, isLoading } = useQuery({
     queryKey: ["panel_model"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("configuracoes_goodzap")
-        .select("model")
-        .eq("id", 1)
-        .single();
-      if (error) throw error;
-      return (data?.model as PanelModel) || "standard";
+      // The 'model' column doesn't exist yet in configuracoes_goodzap
+      // Default to "advanced" to unlock all features
+      return "advanced" as PanelModel;
     },
     staleTime: 1000 * 60 * 5,
   });

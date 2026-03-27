@@ -11,7 +11,8 @@ import {
   PieChart,
   CalendarDays,
   LogOut,
-  Lock
+  Lock,
+  BookOpen
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -49,6 +50,7 @@ const operationalItems = [
   { title: "Pedidos", url: "/pedidos", icon: ShoppingCart },
   { title: "Horários", url: "/horarios", icon: Clock },
   { title: "Reservas", url: "/reservas", icon: CalendarDays },
+  { title: "Manual", url: "/manual", icon: BookOpen },
 ];
 
 export function AppSidebar() {

@@ -13,6 +13,7 @@ import { UtensilsCrossed, Coffee, Package, Plus, Edit, Trash2 } from "lucide-rea
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { HelpButton } from "@/components/HelpButton";
 
 const Cardapio = () => {
   const queryClient = useQueryClient();
@@ -22,20 +23,20 @@ const Cardapio = () => {
   const [outroProdutoDialogOpen, setOutroProdutoDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   
-  const [editingPrato, setEditingPrato] = useState<{ id: number; nome: string | null; ingredientes: string | null; preco_unitario: number | null; disponivel: boolean } | null>(null);
+  const [editingPrato, setEditingPrato] = useState<{ id: number; nome_do_prato: string | null; descricao: string | null; preco: number | null; disponivel: boolean } | null>(null);
   const [editingBebida, setEditingBebida] = useState<{ id: number; nome: string | null; tipo: string | null; tamanho: string | null; valor: number | null } | null>(null);
   const [editingOutroProduto, setEditingOutroProduto] = useState<{ id: number; produto: string | null; descricao: string | null; tipo: string | null; valor: number | null; disponivel: boolean | null } | null>(null);
   
   const [deleteTarget, setDeleteTarget] = useState<{ type: 'prato' | 'bebida' | 'outro'; id: number; name: string } | null>(null);
   
-  const [pratoForm, setPratoForm] = useState({ nome: "", ingredientes: "", preco_unitario: "" });
+  const [pratoForm, setPratoForm] = useState({ nome_do_prato: "", descricao: "", preco: "" });
   const [bebidaForm, setBebidaForm] = useState({ nome: "", tipo: "", tamanho: "", valor: "" });
   const [outroProdutoForm, setOutroProdutoForm] = useState({ produto: "", descricao: "", tipo: "", valor: "" });
 
   const { data: cardapio, isLoading: loadingCardapio } = useQuery({
     queryKey: ["cardapio"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("cardapio").select("*").order("nome");
+      const { data, error } = await supabase.from("cardapio").select("*").order("nome_do_prato");
       if (error) throw error;
       return data;
     },
@@ -60,19 +61,19 @@ const Cardapio = () => {
   });
 
   const savePratoMutation = useMutation({
-    mutationFn: async (prato: { id?: number; nome: string; ingredientes: string; preco_unitario: number }) => {
+    mutationFn: async (prato: { id?: number; nome_do_prato: string; descricao: string; preco: number }) => {
       if (prato.id) {
         const { error } = await supabase.from("cardapio").update({
-          nome: prato.nome,
-          ingredientes: prato.ingredientes,
-          preco_unitario: prato.preco_unitario,
+          nome_do_prato: prato.nome_do_prato,
+          descricao: prato.descricao,
+          preco: prato.preco,
         }).eq("id", prato.id);
         if (error) throw error;
       } else {
         const { error } = await supabase.from("cardapio").insert({
-          nome: prato.nome,
-          ingredientes: prato.ingredientes,
-          preco_unitario: prato.preco_unitario,
+          nome_do_prato: prato.nome_do_prato,
+          descricao: prato.descricao,
+          preco: prato.preco,
         });
         if (error) throw error;
       }
@@ -82,7 +83,7 @@ const Cardapio = () => {
       toast.success(editingPrato ? "Prato atualizado!" : "Prato adicionado!");
       setPratoDialogOpen(false);
       setEditingPrato(null);
-      setPratoForm({ nome: "", ingredientes: "", preco_unitario: "" });
+      setPratoForm({ nome_do_prato: "", descricao: "", preco: "" });
     },
     onError: () => toast.error("Erro ao salvar prato"),
   });
@@ -161,6 +162,15 @@ const Cardapio = () => {
     onError: () => toast.error("Erro ao atualizar disponibilidade"),
   });
 
+  const toggleBebidaDisponibilidadeMutation = useMutation({
+    mutationFn: async ({ id, disponivel }: { id: number; disponivel: boolean }) => {
+      const { error } = await supabase.from("bebidas").update({ disponivel }).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["bebidas"] }),
+    onError: () => toast.error("Erro ao atualizar disponibilidade"),
+  });
+
   const toggleOutroProdutoDisponibilidadeMutation = useMutation({
     mutationFn: async ({ id, disponivel }: { id: number; disponivel: boolean }) => {
       const { error } = await supabase.from("outros_produtos").update({ disponivel }).eq("id", id);
@@ -177,19 +187,17 @@ const Cardapio = () => {
     return `R$ ${price.toFixed(2).replace(".", ",")}`;
   };
 
-  const openEditPrato = (prato: typeof cardapio extends (infer T)[] | null ? T : never) => {
-    if (!prato) return;
+  const openEditPrato = (prato: NonNullable<typeof cardapio>[number]) => {
     setEditingPrato(prato);
     setPratoForm({
-      nome: prato.nome || "",
-      ingredientes: prato.ingredientes || "",
-      preco_unitario: prato.preco_unitario?.toString() || "",
+      nome_do_prato: prato.nome_do_prato || "",
+      descricao: prato.descricao || "",
+      preco: prato.preco?.toString() || "",
     });
     setPratoDialogOpen(true);
   };
 
-  const openEditBebida = (bebida: typeof bebidas extends (infer T)[] | null ? T : never) => {
-    if (!bebida) return;
+  const openEditBebida = (bebida: NonNullable<typeof bebidas>[number]) => {
     setEditingBebida(bebida);
     setBebidaForm({
       nome: bebida.nome || "", tipo: bebida.tipo || "", tamanho: bebida.tamanho || "", valor: bebida.valor?.toString() || "",
@@ -197,8 +205,7 @@ const Cardapio = () => {
     setBebidaDialogOpen(true);
   };
 
-  const openEditOutroProduto = (outro: typeof outrosProdutos extends (infer T)[] | null ? T : never) => {
-    if (!outro) return;
+  const openEditOutroProduto = (outro: NonNullable<typeof outrosProdutos>[number]) => {
     setEditingOutroProduto(outro);
     setOutroProdutoForm({
       produto: outro.produto || "", descricao: outro.descricao || "", tipo: outro.tipo || "", valor: outro.valor?.toString() || "",
@@ -206,7 +213,7 @@ const Cardapio = () => {
     setOutroProdutoDialogOpen(true);
   };
 
-  const openNewPrato = () => { setEditingPrato(null); setPratoForm({ nome: "", ingredientes: "", preco_unitario: "" }); setPratoDialogOpen(true); };
+  const openNewPrato = () => { setEditingPrato(null); setPratoForm({ nome_do_prato: "", descricao: "", preco: "" }); setPratoDialogOpen(true); };
   const openNewBebida = () => { setEditingBebida(null); setBebidaForm({ nome: "", tipo: "", tamanho: "", valor: "" }); setBebidaDialogOpen(true); };
   const openNewOutroProduto = () => { setEditingOutroProduto(null); setOutroProdutoForm({ produto: "", descricao: "", tipo: "", valor: "" }); setOutroProdutoDialogOpen(true); };
 
@@ -218,9 +225,9 @@ const Cardapio = () => {
   const handleSavePrato = () => {
     savePratoMutation.mutate({
       id: editingPrato?.id,
-      nome: pratoForm.nome,
-      ingredientes: pratoForm.ingredientes,
-      preco_unitario: parseFloat(pratoForm.preco_unitario.replace(",", ".")) || 0,
+      nome_do_prato: pratoForm.nome_do_prato,
+      descricao: pratoForm.descricao,
+      preco: parseFloat(pratoForm.preco.replace(",", ".")) || 0,
     });
   };
 
@@ -255,6 +262,7 @@ const Cardapio = () => {
           <h2 className="text-3xl font-bold mb-2"><span className="neon-text-cyan">Cardápio</span></h2>
           <p className="text-muted-foreground">Gerencie os itens do seu cardápio</p>
         </div>
+        <HelpButton section="cardapio" />
       </div>
 
       <Tabs defaultValue="pratos" className="w-full">
@@ -279,20 +287,20 @@ const Cardapio = () => {
                   {cardapio.map((item) => (
                     <div key={item.id} className={`p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-primary/50 transition-colors ${!item.disponivel ? 'opacity-50' : ''}`}>
                       <div className="flex items-center gap-3 mb-2">
-                        <h4 className="font-medium">{item.nome}</h4>
+                        <h4 className="font-medium">{item.nome_do_prato}</h4>
                         {!item.disponivel && <Badge variant="secondary" className="text-xs">Indisponível</Badge>}
                       </div>
-                      {item.ingredientes && <p className="text-sm text-muted-foreground px-1 mb-3">{item.ingredientes}</p>}
+                      {item.descricao && <p className="text-sm text-muted-foreground px-1 mb-3">{item.descricao}</p>}
                       <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
                           <Switch checked={item.disponivel} onCheckedChange={(checked) => togglePratoDisponibilidadeMutation.mutate({ id: item.id, disponivel: checked })} />
                           <span className="text-xs text-muted-foreground hidden sm:inline">{item.disponivel ? 'Disponível' : 'Indisponível'}</span>
                         </div>
                         <div className="flex items-center gap-4">
-                          <Badge variant="outline" className="neon-text-cyan">{formatPrice(item.preco_unitario)}</Badge>
+                          <Badge variant="outline" className="neon-text-cyan">{formatPrice(item.preco)}</Badge>
                           <div className="flex gap-2">
                             <Button variant="ghost" size="icon" onClick={() => openEditPrato(item)}><Edit className="h-4 w-4" /></Button>
-                            <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete('prato', item.id, item.nome || 'Item')}><Trash2 className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete('prato', item.id, item.nome_do_prato || 'Item')}><Trash2 className="h-4 w-4" /></Button>
                           </div>
                         </div>
                       </div>
@@ -322,19 +330,26 @@ const Cardapio = () => {
               {bebidas && bebidas.length > 0 ? (
                 <div className="grid gap-4">
                   {bebidas.map((bebida) => (
-                    <div key={bebida.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-secondary/50 transition-colors">
-                      <div className="flex-1">
+                    <div key={bebida.id} className={`p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-secondary/50 transition-colors ${!bebida.disponivel ? 'opacity-50' : ''}`}>
+                      <div className="flex items-center gap-3 mb-2">
                         <h4 className="font-medium">{bebida.nome}</h4>
-                        <div className="flex gap-2 mt-1">
-                          {bebida.tipo && <Badge variant="secondary">{bebida.tipo}</Badge>}
-                          {bebida.tamanho && <Badge variant="outline">{bebida.tamanho}</Badge>}
-                        </div>
+                        {!bebida.disponivel && <Badge variant="secondary" className="text-xs">Indisponível</Badge>}
                       </div>
-                      <div className="flex items-center gap-4">
-                        <Badge variant="outline" className="neon-text-magenta">{formatPrice(bebida.valor)}</Badge>
-                        <div className="flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEditBebida(bebida)}><Edit className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete('bebida', bebida.id, bebida.nome || 'Item')}><Trash2 className="h-4 w-4" /></Button>
+                      <div className="flex gap-2 mb-3">
+                        {bebida.tipo && <Badge variant="secondary">{bebida.tipo}</Badge>}
+                        {bebida.tamanho && <Badge variant="outline">{bebida.tamanho}</Badge>}
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-2">
+                          <Switch checked={bebida.disponivel} onCheckedChange={(checked) => toggleBebidaDisponibilidadeMutation.mutate({ id: bebida.id, disponivel: checked })} />
+                          <span className="text-xs text-muted-foreground hidden sm:inline">{bebida.disponivel ? 'Disponível' : 'Indisponível'}</span>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <Badge variant="outline" className="neon-text-magenta">{formatPrice(bebida.valor)}</Badge>
+                          <div className="flex gap-2">
+                            <Button variant="ghost" size="icon" onClick={() => openEditBebida(bebida)}><Edit className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete('bebida', bebida.id, bebida.nome || 'Item')}><Trash2 className="h-4 w-4" /></Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -363,23 +378,24 @@ const Cardapio = () => {
               {outrosProdutos && outrosProdutos.length > 0 ? (
                 <div className="grid gap-4">
                   {outrosProdutos.map((outro) => (
-                    <div key={outro.id} className={`flex items-center justify-between p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-accent/50 transition-colors ${!outro.disponivel ? 'opacity-50' : ''}`}>
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3">
-                          <h4 className="font-medium">{outro.produto}</h4>
-                          {!outro.disponivel && <Badge variant="secondary" className="text-xs">Indisponível</Badge>}
-                        </div>
-                        {outro.descricao && <p className="text-sm text-muted-foreground mt-1">{outro.descricao}</p>}
-                        {outro.tipo && <Badge variant="secondary" className="mt-1">{outro.tipo}</Badge>}
+                    <div key={outro.id} className={`p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-accent/50 transition-colors ${!outro.disponivel ? 'opacity-50' : ''}`}>
+                      <div className="flex items-center gap-3 mb-2">
+                        <h4 className="font-medium">{outro.produto}</h4>
+                        {!outro.disponivel && <Badge variant="secondary" className="text-xs">Indisponível</Badge>}
                       </div>
-                      <div className="flex items-center gap-4">
+                      {outro.descricao && <p className="text-sm text-muted-foreground px-1 mb-3">{outro.descricao}</p>}
+                      <div className="flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2">
-                          <Switch checked={outro.disponivel ?? false} onCheckedChange={(checked) => toggleOutroProdutoDisponibilidadeMutation.mutate({ id: outro.id, disponivel: checked })} />
+                          <Switch checked={outro.disponivel ?? true} onCheckedChange={(checked) => toggleOutroProdutoDisponibilidadeMutation.mutate({ id: outro.id, disponivel: checked })} />
+                          <span className="text-xs text-muted-foreground hidden sm:inline">{outro.disponivel ? 'Disponível' : 'Indisponível'}</span>
                         </div>
-                        <Badge variant="outline" className="neon-text-green">{formatPrice(outro.valor)}</Badge>
-                        <div className="flex gap-2">
-                          <Button variant="ghost" size="icon" onClick={() => openEditOutroProduto(outro)}><Edit className="h-4 w-4" /></Button>
-                          <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete('outro', outro.id, outro.produto || 'Item')}><Trash2 className="h-4 w-4" /></Button>
+                        <div className="flex items-center gap-4">
+                          {outro.tipo && <Badge variant="secondary">{outro.tipo}</Badge>}
+                          <Badge variant="outline" className="neon-text-green">{formatPrice(outro.valor)}</Badge>
+                          <div className="flex gap-2">
+                            <Button variant="ghost" size="icon" onClick={() => openEditOutroProduto(outro)}><Edit className="h-4 w-4" /></Button>
+                            <Button variant="ghost" size="icon" className="text-destructive" onClick={() => confirmDelete('outro', outro.id, outro.produto || 'Item')}><Trash2 className="h-4 w-4" /></Button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -388,7 +404,7 @@ const Cardapio = () => {
               ) : (
                 <div className="text-center py-8 text-muted-foreground">
                   <Package className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                  <p>Nenhum outro produto cadastrado</p>
+                  <p>Nenhum produto cadastrado</p>
                 </div>
               )}
             </CardContent>
@@ -396,75 +412,79 @@ const Cardapio = () => {
         </TabsContent>
       </Tabs>
 
-      {/* Prato Dialog */}
+      {/* Dialog Prato */}
       <Dialog open={pratoDialogOpen} onOpenChange={setPratoDialogOpen}>
-        <DialogContent className="glass-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{editingPrato ? "Editar Prato" : "Novo Prato"}</DialogTitle>
             <DialogDescription>Preencha as informações do prato</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div><Label>Nome</Label><Input value={pratoForm.nome} onChange={(e) => setPratoForm({ ...pratoForm, nome: e.target.value })} placeholder="Nome do prato" /></div>
-            <div><Label>Descrição</Label><Textarea value={pratoForm.ingredientes} onChange={(e) => setPratoForm({ ...pratoForm, ingredientes: e.target.value })} placeholder="Ingredientes" /></div>
-            <div><Label>Preço</Label><Input value={pratoForm.preco_unitario} onChange={(e) => setPratoForm({ ...pratoForm, preco_unitario: e.target.value })} placeholder="0,00" /></div>
+            <div><Label>Nome do Prato</Label><Input value={pratoForm.nome_do_prato} onChange={(e) => setPratoForm({ ...pratoForm, nome_do_prato: e.target.value })} /></div>
+            <div><Label>Descrição</Label><Textarea value={pratoForm.descricao} onChange={(e) => setPratoForm({ ...pratoForm, descricao: e.target.value })} /></div>
+            <div><Label>Preço</Label><Input value={pratoForm.preco} onChange={(e) => setPratoForm({ ...pratoForm, preco: e.target.value })} placeholder="0,00" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setPratoDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSavePrato} className="neon-glow-cyan">Salvar</Button>
+            <Button onClick={handleSavePrato}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Bebida Dialog */}
+      {/* Dialog Bebida */}
       <Dialog open={bebidaDialogOpen} onOpenChange={setBebidaDialogOpen}>
-        <DialogContent className="glass-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{editingBebida ? "Editar Bebida" : "Nova Bebida"}</DialogTitle>
             <DialogDescription>Preencha as informações da bebida</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div><Label>Nome</Label><Input value={bebidaForm.nome} onChange={(e) => setBebidaForm({ ...bebidaForm, nome: e.target.value })} placeholder="Nome da bebida" /></div>
-            <div><Label>Tipo</Label><Input value={bebidaForm.tipo} onChange={(e) => setBebidaForm({ ...bebidaForm, tipo: e.target.value })} placeholder="Tipo" /></div>
-            <div><Label>Tamanho</Label><Input value={bebidaForm.tamanho} onChange={(e) => setBebidaForm({ ...bebidaForm, tamanho: e.target.value })} placeholder="Tamanho" /></div>
+            <div><Label>Nome</Label><Input value={bebidaForm.nome} onChange={(e) => setBebidaForm({ ...bebidaForm, nome: e.target.value })} /></div>
+            <div><Label>Tipo</Label><Input value={bebidaForm.tipo} onChange={(e) => setBebidaForm({ ...bebidaForm, tipo: e.target.value })} placeholder="Ex: Refrigerante, Suco..." /></div>
+            <div><Label>Tamanho</Label><Input value={bebidaForm.tamanho} onChange={(e) => setBebidaForm({ ...bebidaForm, tamanho: e.target.value })} placeholder="Ex: 350ml, 1L..." /></div>
             <div><Label>Valor</Label><Input value={bebidaForm.valor} onChange={(e) => setBebidaForm({ ...bebidaForm, valor: e.target.value })} placeholder="0,00" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setBebidaDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSaveBebida} className="neon-glow-magenta">Salvar</Button>
+            <Button onClick={handleSaveBebida}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Outro Produto Dialog */}
+      {/* Dialog Outro Produto */}
       <Dialog open={outroProdutoDialogOpen} onOpenChange={setOutroProdutoDialogOpen}>
-        <DialogContent className="glass-card">
+        <DialogContent>
           <DialogHeader>
             <DialogTitle>{editingOutroProduto ? "Editar Produto" : "Novo Produto"}</DialogTitle>
             <DialogDescription>Preencha as informações do produto</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
-            <div><Label>Produto</Label><Input value={outroProdutoForm.produto} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, produto: e.target.value })} placeholder="Nome do produto" /></div>
-            <div><Label>Descrição</Label><Textarea value={outroProdutoForm.descricao} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, descricao: e.target.value })} placeholder="Descrição" /></div>
-            <div><Label>Tipo</Label><Input value={outroProdutoForm.tipo} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, tipo: e.target.value })} placeholder="Tipo" /></div>
+            <div><Label>Nome do Produto</Label><Input value={outroProdutoForm.produto} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, produto: e.target.value })} /></div>
+            <div><Label>Descrição</Label><Textarea value={outroProdutoForm.descricao} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, descricao: e.target.value })} /></div>
+            <div><Label>Tipo</Label><Input value={outroProdutoForm.tipo} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, tipo: e.target.value })} placeholder="Ex: Sobremesa, Acompanhamento..." /></div>
             <div><Label>Valor</Label><Input value={outroProdutoForm.valor} onChange={(e) => setOutroProdutoForm({ ...outroProdutoForm, valor: e.target.value })} placeholder="0,00" /></div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOutroProdutoDialogOpen(false)}>Cancelar</Button>
-            <Button onClick={handleSaveOutroProduto} className="neon-glow-green">Salvar</Button>
+            <Button onClick={handleSaveOutroProduto}>Salvar</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* Delete Confirmation */}
       <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent className="glass-card">
+        <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
-            <AlertDialogDescription>Tem certeza que deseja excluir "{deleteTarget?.name}"? Esta ação não pode ser desfeita.</AlertDialogDescription>
+            <AlertDialogDescription>
+              Tem certeza que deseja excluir "{deleteTarget?.name}"? Esta ação não pode ser desfeita.
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction className="bg-destructive text-destructive-foreground" onClick={() => deleteTarget && deleteMutation.mutate({ type: deleteTarget.type, id: deleteTarget.id })}>Excluir</AlertDialogAction>
+            <AlertDialogAction onClick={() => deleteTarget && deleteMutation.mutate({ type: deleteTarget.type, id: deleteTarget.id })}>
+              Excluir
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
