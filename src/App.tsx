@@ -18,6 +18,7 @@ import Clientes from "./pages/Clientes";
 import Pedidos from "./pages/Pedidos";
 import Horarios from "./pages/Horarios";
 import Reservas from "./pages/Reservas";
+import Manual from "./pages/Manual";
 import Auth from "./pages/Auth";
 import NotFound from "./pages/NotFound";
 
