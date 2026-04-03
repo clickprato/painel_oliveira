@@ -15,9 +15,9 @@ export const manualSections: Record<string, ManualSection> = {
     subtitle: "Visão geral do seu negócio",
     blocks: [
       { heading: "O que é o Dashboard?", text: "O Dashboard é a tela inicial do painel. Ele mostra um resumo rápido de como está o seu negócio: total de clientes, pedidos, faturamento e crescimento." },
-      { heading: "Como funciona?", text: "Os dados são carregados automaticamente do banco de dados. Não é necessário fazer nada — basta abrir o painel para visualizar as informações atualizadas." },
-      { heading: "Ações rápidas", text: "Os botões de ação rápida levam você diretamente para as seções mais usadas: Empresa, Campanhas, Cardápio e Relatórios." },
-      { heading: "🤖 Relação com o Agente IA", text: "O Dashboard não injeta dados diretamente no agente. Ele serve como um painel de monitoramento para você acompanhar os resultados das interações do agente com seus clientes." },
+      { heading: "Como funciona?", text: "Não é necessário fazer nada — basta abrir o painel para visualizar as informações atualizadas." },
+      { heading: "Ações rápidas", text: "Os botões de ação rápida levam você diretamente para as seções mais usadas: Empresa, Campanhas, Cardápio e Relatórios." }
+      
     ],
   },
   empresa: {
