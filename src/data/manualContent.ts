@@ -25,8 +25,8 @@ export const manualSections: Record<string, ManualSection> = {
     subtitle: "Dados do seu estabelecimento",
     blocks: [
       { heading: "Para que serve?", text: "Aqui você cadastra e edita as informações da sua empresa: nome, telefone, WhatsApp e endereço completo." },
-      { heading: "🤖 Relação com o Agente IA", text: "Esses dados são injetados diretamente no prompt do agente de IA via n8n. Quando um cliente pergunta o endereço, telefone ou nome da empresa, o agente usa essas informações para responder corretamente." },
-      { heading: "Dica importante", text: "Mantenha esses dados sempre atualizados. Se o endereço mudar e não for atualizado aqui, o agente vai informar o endereço antigo aos clientes." },
+      { heading: "🤖 Dica importante", text: "Mantenha esses dados sempre atualizados. Se o endereço mudar e não for atualizado aqui, o agente vai informar o endereço antigo aos clientes." }
+
     ],
   },
   configuracoes: {
