@@ -477,11 +477,26 @@ const Campanhas = () => {
       {/* Promotions List */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-accent" />
-            Promoções Ativas
-          </CardTitle>
-          <CardDescription>Lista de promoções do sistema</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-accent" />
+                Promoções Ativas
+              </CardTitle>
+              <CardDescription>Lista de promoções do sistema</CardDescription>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setEditingPromo({ promocao: "", regras: "" });
+                setPromoDialogOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Nova
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {promocoes && promocoes.length > 0 ? (
@@ -489,18 +504,37 @@ const Campanhas = () => {
               {promocoes.map((promo) => (
                 <div 
                   key={promo.id} 
-                  className="flex items-center justify-between p-4 rounded-lg bg-muted/30 border border-border/50"
+                  className="flex items-center justify-between gap-4 p-4 rounded-lg bg-muted/30 border border-border/50"
                 >
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <h4 className="font-medium">{promo.promocao}</h4>
                     {promo.regras && (
-                      <p className="text-sm text-muted-foreground mt-1">{promo.regras}</p>
+                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{promo.regras}</p>
                     )}
                   </div>
-                  <Switch 
-                    checked={promo.ativa || false}
-                    onCheckedChange={(checked) => togglePromoMutation.mutate({ id: promo.id, ativa: checked })}
-                  />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Switch 
+                      checked={promo.ativa || false}
+                      onCheckedChange={(checked) => togglePromoMutation.mutate({ id: promo.id, ativa: checked })}
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditingPromo({ id: promo.id, promocao: promo.promocao || "", regras: promo.regras || "" });
+                        setPromoDialogOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setPromoToDelete(promo.id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -512,6 +546,77 @@ const Campanhas = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Promo Edit/Create Dialog */}
+      <Dialog open={promoDialogOpen} onOpenChange={(open) => {
+        setPromoDialogOpen(open);
+        if (!open) setEditingPromo(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editingPromo?.id ? "Editar Promoção" : "Nova Promoção"}</DialogTitle>
+            <DialogDescription>
+              Preencha o nome e as regras da promoção.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Nome da promoção</Label>
+              <Input
+                value={editingPromo?.promocao || ""}
+                onChange={(e) => setEditingPromo(prev => prev ? { ...prev, promocao: e.target.value } : prev)}
+                placeholder="Ex: Promoção Dia dos Namorados"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Regras da Promoção</Label>
+              <Textarea
+                value={editingPromo?.regras || ""}
+                onChange={(e) => setEditingPromo(prev => prev ? { ...prev, regras: e.target.value } : prev)}
+                placeholder="Ex: 20% de desconto em pizzas grandes às quartas-feiras. Não cumulativo."
+                className="min-h-[100px]"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPromoDialogOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={() => {
+                if (!editingPromo?.promocao?.trim()) {
+                  toast({ title: "Atenção", description: "Informe o nome da promoção.", variant: "destructive" });
+                  return;
+                }
+                savePromoMutation.mutate(editingPromo);
+              }}
+              disabled={savePromoMutation.isPending}
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {savePromoMutation.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={promoToDelete !== null} onOpenChange={(open) => !open && setPromoToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir promoção?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. A promoção será removida permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => promoToDelete && deletePromoMutation.mutate(promoToDelete)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
