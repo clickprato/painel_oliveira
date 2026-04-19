@@ -572,6 +572,7 @@ export type Database = {
           id: number
           mensagem: string | null
           promocao: string | null
+          regras: string | null
           status: string | null
         }
         Insert: {
@@ -582,6 +583,7 @@ export type Database = {
           id?: number
           mensagem?: string | null
           promocao?: string | null
+          regras?: string | null
           status?: string | null
         }
         Update: {
@@ -592,6 +594,7 @@ export type Database = {
           id?: number
           mensagem?: string | null
           promocao?: string | null
+          regras?: string | null
           status?: string | null
         }
         Relationships: []
