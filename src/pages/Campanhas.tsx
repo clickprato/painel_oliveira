@@ -434,14 +434,25 @@ const Campanhas = () => {
             </div>
             
             {recuperacaoForm.ativa_promocao === "sim" && (
-              <div className="space-y-2">
-                <Label>Descrição da promoção</Label>
-                <Textarea 
-                  value={recuperacaoForm.promocao}
-                  onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, promocao: e.target.value }))}
-                  placeholder="Ex: 15% de desconto na próxima compra usando o código VOLTEI15"
-                  className="bg-muted/50 min-h-[80px]"
-                />
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Descrição da promoção</Label>
+                  <Textarea 
+                    value={recuperacaoForm.promocao}
+                    onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, promocao: e.target.value }))}
+                    placeholder="Ex: 15% de desconto na próxima compra usando o código VOLTEI15"
+                    className="bg-muted/50 min-h-[80px]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Regras da Promoção</Label>
+                  <Textarea 
+                    value={recuperacaoForm.regras}
+                    onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, regras: e.target.value }))}
+                    placeholder="Ex: Válido apenas para clientes sem compras nos últimos 60 dias. Não cumulativo com outras promoções."
+                    className="bg-muted/50 min-h-[80px]"
+                  />
+                </div>
               </div>
             )}
           </div>
