@@ -176,6 +176,8 @@ const Campanhas = () => {
       toast({ title: "Erro", description: "Falha ao excluir.", variant: "destructive" });
     },
   });
+
+  const saveAniversarioMutation = useMutation({
     mutationFn: async (data: typeof aniversarioForm) => {
       if (aniversario?.id) {
         const { error } = await supabase
