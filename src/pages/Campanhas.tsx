@@ -45,11 +45,17 @@ const Campanhas = () => {
   const [recuperacaoForm, setRecuperacaoForm] = useState({
     mensagem: "",
     promocao: "",
+    regras: "",
     data_inicio: "",
     data_final: "",
     status: "inativo",
     ativa_promocao: "nao",
   });
+
+  // Promocoes Ativas - CRUD state
+  const [promoDialogOpen, setPromoDialogOpen] = useState(false);
+  const [editingPromo, setEditingPromo] = useState<{ id?: number; promocao: string; regras: string } | null>(null);
+  const [promoToDelete, setPromoToDelete] = useState<number | null>(null);
 
   const { data: promocoes, isLoading: loadingPromocoes } = useQuery({
     queryKey: ["promocoes_goodzap"],
