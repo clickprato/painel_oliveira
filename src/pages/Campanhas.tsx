@@ -212,13 +212,13 @@ const Campanhas = () => {
       if (recuperacao?.id) {
         const { error } = await supabase
           .from("recuperacao_clientes")
-          .update(dataToSave)
+          .update(dataToSave as any)
           .eq("id", recuperacao.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("recuperacao_clientes")
-          .insert([dataToSave]);
+          .insert([dataToSave] as any);
         if (error) throw error;
       }
     },
