@@ -28,6 +28,33 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
+import { AgendamentoCard, AgendamentoState, emptyAgendamento } from "@/components/AgendamentoCard";
+
+// Helpers para mapear linha do banco -> AgendamentoState
+const fromRow = (row: any): AgendamentoState => ({
+  agendamento_ativo: !!row?.agendamento_ativo,
+  agendamento_tipo: (row?.agendamento_tipo as any) || "dias_semana",
+  agendamento_data_inicio: row?.agendamento_data_inicio ?? null,
+  agendamento_data_final: row?.agendamento_data_final ?? null,
+  agendamento_dias_semana: Array.isArray(row?.agendamento_dias_semana)
+    ? row.agendamento_dias_semana
+    : [],
+  agendamento_horarios: Array.isArray(row?.agendamento_horarios)
+    ? row.agendamento_horarios
+    : [],
+  agendamento_timezone: row?.agendamento_timezone || "America/Sao_Paulo",
+  next_run_at: row?.next_run_at ?? null,
+});
+
+const toPayload = (a: AgendamentoState) => ({
+  agendamento_ativo: a.agendamento_ativo,
+  agendamento_tipo: a.agendamento_tipo,
+  agendamento_data_inicio: a.agendamento_data_inicio,
+  agendamento_data_final: a.agendamento_data_final,
+  agendamento_dias_semana: a.agendamento_dias_semana,
+  agendamento_horarios: a.agendamento_horarios,
+  agendamento_timezone: a.agendamento_timezone,
+});
 
 const Campanhas = () => {
   const queryClient = useQueryClient();
@@ -40,6 +67,7 @@ const Campanhas = () => {
     quant_msg: 1,
     status: "inativo",
   });
+  const [aniversarioAgenda, setAniversarioAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
   // States for Recuperação de Clientes
   const [recuperacaoForm, setRecuperacaoForm] = useState({
@@ -51,10 +79,19 @@ const Campanhas = () => {
     status: "inativo",
     ativa_promocao: "nao",
   });
+  const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
   // Promocoes Ativas - CRUD state
   const [promoDialogOpen, setPromoDialogOpen] = useState(false);
-  const [editingPromo, setEditingPromo] = useState<{ id?: number; promocao: string; regras: string } | null>(null);
+  const [editingPromo, setEditingPromo] = useState<
+    | {
+        id?: number;
+        promocao: string;
+        regras: string;
+        agenda: AgendamentoState;
+      }
+    | null
+  >(null);
   const [promoToDelete, setPromoToDelete] = useState<number | null>(null);
 
   const { data: promocoes, isLoading: loadingPromocoes } = useQuery({
@@ -105,6 +142,7 @@ const Campanhas = () => {
         quant_msg: aniversario.quant_msg || 1,
         status: aniversario.status || "inativo",
       });
+      setAniversarioAgenda(fromRow(aniversario));
     }
   }, [aniversario]);
 
@@ -114,11 +152,16 @@ const Campanhas = () => {
         mensagem: recuperacao.mensagem || "",
         promocao: recuperacao.promocao || "",
         regras: (recuperacao as any).regras || "",
-        data_inicio: recuperacao.data_inicio ? new Date(recuperacao.data_inicio).toISOString().split('T')[0] : "",
-        data_final: recuperacao.data_final ? new Date(recuperacao.data_final).toISOString().split('T')[0] : "",
+        data_inicio: recuperacao.data_inicio
+          ? new Date(recuperacao.data_inicio).toISOString().split("T")[0]
+          : "",
+        data_final: recuperacao.data_final
+          ? new Date(recuperacao.data_final).toISOString().split("T")[0]
+          : "",
         status: recuperacao.status || "inativo",
         ativa_promocao: recuperacao.ativa_promocao || "nao",
       });
+      setRecuperacaoAgenda(fromRow(recuperacao));
     }
   }, [recuperacao]);
 
@@ -137,17 +180,27 @@ const Campanhas = () => {
   });
 
   const savePromoMutation = useMutation({
-    mutationFn: async (data: { id?: number; promocao: string; regras: string }) => {
+    mutationFn: async (data: {
+      id?: number;
+      promocao: string;
+      regras: string;
+      agenda: AgendamentoState;
+    }) => {
+      const payload = {
+        promocao: data.promocao,
+        regras: data.regras,
+        ...toPayload(data.agenda),
+      };
       if (data.id) {
         const { error } = await supabase
           .from("promocoes_goodzap")
-          .update({ promocao: data.promocao, regras: data.regras })
+          .update(payload as any)
           .eq("id", data.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("promocoes_goodzap")
-          .insert([{ promocao: data.promocao, regras: data.regras, ativa: false }]);
+          .insert([{ ...payload, ativa: false } as any]);
         if (error) throw error;
       }
     },
@@ -178,17 +231,18 @@ const Campanhas = () => {
   });
 
   const saveAniversarioMutation = useMutation({
-    mutationFn: async (data: typeof aniversarioForm) => {
+    mutationFn: async () => {
+      const payload = { ...aniversarioForm, ...toPayload(aniversarioAgenda) };
       if (aniversario?.id) {
         const { error } = await supabase
           .from("promocao_aniversario")
-          .update(data)
+          .update(payload as any)
           .eq("id", aniversario.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("promocao_aniversario")
-          .insert([data]);
+          .insert([payload as any]);
         if (error) throw error;
       }
     },
@@ -202,13 +256,18 @@ const Campanhas = () => {
   });
 
   const saveRecuperacaoMutation = useMutation({
-    mutationFn: async (data: typeof recuperacaoForm) => {
+    mutationFn: async () => {
       const dataToSave = {
-        ...data,
-        data_inicio: data.data_inicio ? new Date(data.data_inicio).toISOString() : null,
-        data_final: data.data_final ? new Date(data.data_final).toISOString() : null,
+        ...recuperacaoForm,
+        data_inicio: recuperacaoForm.data_inicio
+          ? new Date(recuperacaoForm.data_inicio).toISOString()
+          : null,
+        data_final: recuperacaoForm.data_final
+          ? new Date(recuperacaoForm.data_final).toISOString()
+          : null,
+        ...toPayload(recuperacaoAgenda),
       };
-      
+
       if (recuperacao?.id) {
         const { error } = await supabase
           .from("recuperacao_clientes")
@@ -248,14 +307,12 @@ const Campanhas = () => {
           <h2 className="text-3xl font-bold mb-2">
             <span className="neon-text-green">Campanhas</span> e Promoções
           </h2>
-          <p className="text-muted-foreground">
-            Gerencie suas campanhas de marketing
-          </p>
+          <p className="text-muted-foreground">Gerencie suas campanhas de marketing</p>
         </div>
         <Button
           className="neon-glow-green"
           onClick={() => {
-            setEditingPromo({ promocao: "", regras: "" });
+            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
             setPromoDialogOpen(true);
           }}
         >
@@ -278,15 +335,24 @@ const Campanhas = () => {
               </CardDescription>
             </div>
             <div className="flex items-center gap-3">
-              <Badge 
+              <Badge
                 variant={aniversarioForm.status === "ativo" ? "default" : "secondary"}
-                className={aniversarioForm.status === "ativo" ? "bg-green-500/20 text-green-400 border-green-500/50" : ""}
+                className={
+                  aniversarioForm.status === "ativo"
+                    ? "bg-green-500/20 text-green-400 border-green-500/50"
+                    : ""
+                }
               >
                 {aniversarioForm.status === "ativo" ? "Ativo" : "Inativo"}
               </Badge>
-              <Switch 
+              <Switch
                 checked={aniversarioForm.status === "ativo"}
-                onCheckedChange={(checked) => setAniversarioForm(prev => ({ ...prev, status: checked ? "ativo" : "inativo" }))}
+                onCheckedChange={(checked) =>
+                  setAniversarioForm((prev) => ({
+                    ...prev,
+                    status: checked ? "ativo" : "inativo",
+                  }))
+                }
               />
             </div>
           </div>
@@ -300,7 +366,7 @@ const Campanhas = () => {
                   key={num}
                   variant={aniversarioForm.quant_msg === num ? "default" : "outline"}
                   size="sm"
-                  onClick={() => setAniversarioForm(prev => ({ ...prev, quant_msg: num }))}
+                  onClick={() => setAniversarioForm((prev) => ({ ...prev, quant_msg: num }))}
                   className={aniversarioForm.quant_msg === num ? "neon-glow-magenta" : ""}
                 >
                   {num} {num === 1 ? "mensagem" : "mensagens"}
@@ -312,12 +378,16 @@ const Campanhas = () => {
           <div className="space-y-4">
             <div className="space-y-2">
               <Label className="flex items-center gap-2">
-                Mensagem 1 
-                <span className="text-xs text-muted-foreground">(7 dias antes do aniversário)</span>
+                Mensagem 1
+                <span className="text-xs text-muted-foreground">
+                  (7 dias antes do aniversário)
+                </span>
               </Label>
-              <Textarea 
+              <Textarea
                 value={aniversarioForm.mensagem_1}
-                onChange={(e) => setAniversarioForm(prev => ({ ...prev, mensagem_1: e.target.value }))}
+                onChange={(e) =>
+                  setAniversarioForm((prev) => ({ ...prev, mensagem_1: e.target.value }))
+                }
                 placeholder="Ex: Feliz aniversário, {nome}! 🎂 Temos um presente especial para você..."
                 className="bg-muted/50 min-h-[80px]"
               />
@@ -327,11 +397,15 @@ const Campanhas = () => {
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
                   Mensagem 2
-                  <span className="text-xs text-muted-foreground">(enviada 3 dias antes do aniversário)</span>
+                  <span className="text-xs text-muted-foreground">
+                    (enviada 3 dias antes do aniversário)
+                  </span>
                 </Label>
-                <Textarea 
+                <Textarea
                   value={aniversarioForm.mensagem_2}
-                  onChange={(e) => setAniversarioForm(prev => ({ ...prev, mensagem_2: e.target.value }))}
+                  onChange={(e) =>
+                    setAniversarioForm((prev) => ({ ...prev, mensagem_2: e.target.value }))
+                  }
                   placeholder="Ex: Oi {nome}! Não deixe seu presente de aniversário passar..."
                   className="bg-muted/50 min-h-[80px]"
                 />
@@ -342,11 +416,15 @@ const Campanhas = () => {
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
                   Mensagem 3
-                  <span className="text-xs text-muted-foreground">(enviada no dia do aniversário)</span>
+                  <span className="text-xs text-muted-foreground">
+                    (enviada no dia do aniversário)
+                  </span>
                 </Label>
-                <Textarea 
+                <Textarea
                   value={aniversarioForm.mensagem_3}
-                  onChange={(e) => setAniversarioForm(prev => ({ ...prev, mensagem_3: e.target.value }))}
+                  onChange={(e) =>
+                    setAniversarioForm((prev) => ({ ...prev, mensagem_3: e.target.value }))
+                  }
                   placeholder="Ex: Última chance, {nome}! Seu desconto de aniversário expira hoje..."
                   className="bg-muted/50 min-h-[80px]"
                 />
@@ -354,13 +432,21 @@ const Campanhas = () => {
             )}
           </div>
 
-          <Button 
-            onClick={() => saveAniversarioMutation.mutate(aniversarioForm)}
+          <AgendamentoCard
+            value={aniversarioAgenda}
+            onChange={setAniversarioAgenda}
+            accentClass="neon-glow-magenta"
+          />
+
+          <Button
+            onClick={() => saveAniversarioMutation.mutate()}
             disabled={saveAniversarioMutation.isPending}
             className="neon-glow-magenta"
           >
             <Save className="h-4 w-4 mr-2" />
-            {saveAniversarioMutation.isPending ? "Salvando..." : "Salvar Campanha de Aniversário"}
+            {saveAniversarioMutation.isPending
+              ? "Salvando..."
+              : "Salvar Campanha de Aniversário"}
           </Button>
         </CardContent>
       </Card>
@@ -379,15 +465,24 @@ const Campanhas = () => {
               </CardDescription>
             </div>
             <div className="flex items-center gap-3">
-              <Badge 
+              <Badge
                 variant={recuperacaoForm.status === "ativo" ? "default" : "secondary"}
-                className={recuperacaoForm.status === "ativo" ? "bg-green-500/20 text-green-400 border-green-500/50" : ""}
+                className={
+                  recuperacaoForm.status === "ativo"
+                    ? "bg-green-500/20 text-green-400 border-green-500/50"
+                    : ""
+                }
               >
                 {recuperacaoForm.status === "ativo" ? "Ativo" : "Inativo"}
               </Badge>
-              <Switch 
+              <Switch
                 checked={recuperacaoForm.status === "ativo"}
-                onCheckedChange={(checked) => setRecuperacaoForm(prev => ({ ...prev, status: checked ? "ativo" : "inativo" }))}
+                onCheckedChange={(checked) =>
+                  setRecuperacaoForm((prev) => ({
+                    ...prev,
+                    status: checked ? "ativo" : "inativo",
+                  }))
+                }
               />
             </div>
           </div>
@@ -399,10 +494,12 @@ const Campanhas = () => {
                 <Calendar className="h-4 w-4" />
                 Clientes sem compra desde
               </Label>
-              <Input 
+              <Input
                 type="date"
                 value={recuperacaoForm.data_inicio}
-                onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, data_inicio: e.target.value }))}
+                onChange={(e) =>
+                  setRecuperacaoForm((prev) => ({ ...prev, data_inicio: e.target.value }))
+                }
                 className="bg-muted/50"
               />
             </div>
@@ -411,10 +508,12 @@ const Campanhas = () => {
                 <Calendar className="h-4 w-4" />
                 Até a data
               </Label>
-              <Input 
+              <Input
                 type="date"
                 value={recuperacaoForm.data_final}
-                onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, data_final: e.target.value }))}
+                onChange={(e) =>
+                  setRecuperacaoForm((prev) => ({ ...prev, data_final: e.target.value }))
+                }
                 className="bg-muted/50"
               />
             </div>
@@ -422,9 +521,11 @@ const Campanhas = () => {
 
           <div className="space-y-2">
             <Label>Mensagem de recuperação</Label>
-            <Textarea 
+            <Textarea
               value={recuperacaoForm.mensagem}
-              onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, mensagem: e.target.value }))}
+              onChange={(e) =>
+                setRecuperacaoForm((prev) => ({ ...prev, mensagem: e.target.value }))
+              }
               placeholder="Ex: Oi {nome}! Sentimos sua falta! Que tal voltar a pedir? Temos uma oferta especial para você..."
               className="bg-muted/50 min-h-[100px]"
             />
@@ -433,28 +534,37 @@ const Campanhas = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <Label>Incluir promoção especial?</Label>
-              <Switch 
+              <Switch
                 checked={recuperacaoForm.ativa_promocao === "sim"}
-                onCheckedChange={(checked) => setRecuperacaoForm(prev => ({ ...prev, ativa_promocao: checked ? "sim" : "nao" }))}
+                onCheckedChange={(checked) =>
+                  setRecuperacaoForm((prev) => ({
+                    ...prev,
+                    ativa_promocao: checked ? "sim" : "nao",
+                  }))
+                }
               />
             </div>
-            
+
             {recuperacaoForm.ativa_promocao === "sim" && (
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label>Descrição da promoção</Label>
-                  <Textarea 
+                  <Textarea
                     value={recuperacaoForm.promocao}
-                    onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, promocao: e.target.value }))}
+                    onChange={(e) =>
+                      setRecuperacaoForm((prev) => ({ ...prev, promocao: e.target.value }))
+                    }
                     placeholder="Ex: 15% de desconto na próxima compra usando o código VOLTEI15"
                     className="bg-muted/50 min-h-[80px]"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label>Regras da Promoção</Label>
-                  <Textarea 
+                  <Textarea
                     value={recuperacaoForm.regras}
-                    onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, regras: e.target.value }))}
+                    onChange={(e) =>
+                      setRecuperacaoForm((prev) => ({ ...prev, regras: e.target.value }))
+                    }
                     placeholder="Ex: Válido apenas para clientes sem compras nos últimos 60 dias. Não cumulativo com outras promoções."
                     className="bg-muted/50 min-h-[80px]"
                   />
@@ -463,13 +573,21 @@ const Campanhas = () => {
             )}
           </div>
 
-          <Button 
-            onClick={() => saveRecuperacaoMutation.mutate(recuperacaoForm)}
+          <AgendamentoCard
+            value={recuperacaoAgenda}
+            onChange={setRecuperacaoAgenda}
+            accentClass="neon-glow-cyan"
+          />
+
+          <Button
+            onClick={() => saveRecuperacaoMutation.mutate()}
             disabled={saveRecuperacaoMutation.isPending}
             className="neon-glow-cyan"
           >
             <Save className="h-4 w-4 mr-2" />
-            {saveRecuperacaoMutation.isPending ? "Salvando..." : "Salvar Campanha de Recuperação"}
+            {saveRecuperacaoMutation.isPending
+              ? "Salvando..."
+              : "Salvar Campanha de Recuperação"}
           </Button>
         </CardContent>
       </Card>
@@ -489,7 +607,7 @@ const Campanhas = () => {
               size="sm"
               variant="outline"
               onClick={() => {
-                setEditingPromo({ promocao: "", regras: "" });
+                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
                 setPromoDialogOpen(true);
               }}
             >
@@ -501,27 +619,57 @@ const Campanhas = () => {
         <CardContent>
           {promocoes && promocoes.length > 0 ? (
             <div className="space-y-4">
-              {promocoes.map((promo) => (
-                <div 
-                  key={promo.id} 
+              {promocoes.map((promo: any) => (
+                <div
+                  key={promo.id}
                   className="flex items-center justify-between gap-4 p-4 rounded-lg bg-muted/30 border border-border/50"
                 >
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium">{promo.promocao}</h4>
                     {promo.regras && (
-                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{promo.regras}</p>
+                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
+                        {promo.regras}
+                      </p>
+                    )}
+                    {promo.agendamento_ativo && (
+                      <div className="flex items-center gap-2 mt-2">
+                        <Badge
+                          variant="secondary"
+                          className="bg-primary/15 border-primary/40 text-xs"
+                        >
+                          📅 Agendada
+                        </Badge>
+                        {promo.next_run_at && (
+                          <span className="text-xs text-muted-foreground">
+                            próx:{" "}
+                            {new Date(promo.next_run_at).toLocaleString("pt-BR", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        )}
+                      </div>
                     )}
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <Switch 
+                    <Switch
                       checked={promo.ativa || false}
-                      onCheckedChange={(checked) => togglePromoMutation.mutate({ id: promo.id, ativa: checked })}
+                      onCheckedChange={(checked) =>
+                        togglePromoMutation.mutate({ id: promo.id, ativa: checked })
+                      }
                     />
                     <Button
                       size="icon"
                       variant="ghost"
                       onClick={() => {
-                        setEditingPromo({ id: promo.id, promocao: promo.promocao || "", regras: promo.regras || "" });
+                        setEditingPromo({
+                          id: promo.id,
+                          promocao: promo.promocao || "",
+                          regras: promo.regras || "",
+                          agenda: fromRow(promo),
+                        });
                         setPromoDialogOpen(true);
                       }}
                     >
@@ -548,15 +696,18 @@ const Campanhas = () => {
       </Card>
 
       {/* Promo Edit/Create Dialog */}
-      <Dialog open={promoDialogOpen} onOpenChange={(open) => {
-        setPromoDialogOpen(open);
-        if (!open) setEditingPromo(null);
-      }}>
-        <DialogContent>
+      <Dialog
+        open={promoDialogOpen}
+        onOpenChange={(open) => {
+          setPromoDialogOpen(open);
+          if (!open) setEditingPromo(null);
+        }}
+      >
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingPromo?.id ? "Editar Promoção" : "Nova Promoção"}</DialogTitle>
             <DialogDescription>
-              Preencha o nome e as regras da promoção.
+              Preencha o nome, as regras e configure o agendamento da promoção.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
@@ -564,7 +715,9 @@ const Campanhas = () => {
               <Label>Nome da promoção</Label>
               <Input
                 value={editingPromo?.promocao || ""}
-                onChange={(e) => setEditingPromo(prev => prev ? { ...prev, promocao: e.target.value } : prev)}
+                onChange={(e) =>
+                  setEditingPromo((prev) => (prev ? { ...prev, promocao: e.target.value } : prev))
+                }
                 placeholder="Ex: Promoção Dia dos Namorados"
               />
             </div>
@@ -572,18 +725,36 @@ const Campanhas = () => {
               <Label>Regras da Promoção</Label>
               <Textarea
                 value={editingPromo?.regras || ""}
-                onChange={(e) => setEditingPromo(prev => prev ? { ...prev, regras: e.target.value } : prev)}
+                onChange={(e) =>
+                  setEditingPromo((prev) => (prev ? { ...prev, regras: e.target.value } : prev))
+                }
                 placeholder="Ex: 20% de desconto em pizzas grandes às quartas-feiras. Não cumulativo."
                 className="min-h-[100px]"
               />
             </div>
+
+            {editingPromo && (
+              <AgendamentoCard
+                value={editingPromo.agenda}
+                onChange={(next) =>
+                  setEditingPromo((prev) => (prev ? { ...prev, agenda: next } : prev))
+                }
+                accentClass="neon-glow-green"
+              />
+            )}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPromoDialogOpen(false)}>Cancelar</Button>
+            <Button variant="outline" onClick={() => setPromoDialogOpen(false)}>
+              Cancelar
+            </Button>
             <Button
               onClick={() => {
                 if (!editingPromo?.promocao?.trim()) {
-                  toast({ title: "Atenção", description: "Informe o nome da promoção.", variant: "destructive" });
+                  toast({
+                    title: "Atenção",
+                    description: "Informe o nome da promoção.",
+                    variant: "destructive",
+                  });
                   return;
                 }
                 savePromoMutation.mutate(editingPromo);
@@ -598,7 +769,10 @@ const Campanhas = () => {
       </Dialog>
 
       {/* Delete confirmation */}
-      <AlertDialog open={promoToDelete !== null} onOpenChange={(open) => !open && setPromoToDelete(null)}>
+      <AlertDialog
+        open={promoToDelete !== null}
+        onOpenChange={(open) => !open && setPromoToDelete(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir promoção?</AlertDialogTitle>
