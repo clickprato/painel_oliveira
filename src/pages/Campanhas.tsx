@@ -113,6 +113,7 @@ const Campanhas = () => {
       setRecuperacaoForm({
         mensagem: recuperacao.mensagem || "",
         promocao: recuperacao.promocao || "",
+        regras: (recuperacao as any).regras || "",
         data_inicio: recuperacao.data_inicio ? new Date(recuperacao.data_inicio).toISOString().split('T')[0] : "",
         data_final: recuperacao.data_final ? new Date(recuperacao.data_final).toISOString().split('T')[0] : "",
         status: recuperacao.status || "inativo",
