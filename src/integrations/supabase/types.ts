@@ -508,32 +508,56 @@ export type Database = {
       }
       promocao_aniversario: {
         Row: {
+          agendamento_ativo: boolean
+          agendamento_data_final: string | null
+          agendamento_data_inicio: string | null
+          agendamento_dias_semana: number[] | null
+          agendamento_horarios: string[] | null
+          agendamento_timezone: string
+          agendamento_tipo: string | null
           created_at: string
           enviado: string | null
           id: number
           mensagem_1: string | null
           mensagem_2: string | null
           mensagem_3: string | null
+          next_run_at: string | null
           quant_msg: number | null
           status: string | null
         }
         Insert: {
+          agendamento_ativo?: boolean
+          agendamento_data_final?: string | null
+          agendamento_data_inicio?: string | null
+          agendamento_dias_semana?: number[] | null
+          agendamento_horarios?: string[] | null
+          agendamento_timezone?: string
+          agendamento_tipo?: string | null
           created_at?: string
           enviado?: string | null
           id?: number
           mensagem_1?: string | null
           mensagem_2?: string | null
           mensagem_3?: string | null
+          next_run_at?: string | null
           quant_msg?: number | null
           status?: string | null
         }
         Update: {
+          agendamento_ativo?: boolean
+          agendamento_data_final?: string | null
+          agendamento_data_inicio?: string | null
+          agendamento_dias_semana?: number[] | null
+          agendamento_horarios?: string[] | null
+          agendamento_timezone?: string
+          agendamento_tipo?: string | null
           created_at?: string
           enviado?: string | null
           id?: number
           mensagem_1?: string | null
           mensagem_2?: string | null
           mensagem_3?: string | null
+          next_run_at?: string | null
           quant_msg?: number | null
           status?: string | null
         }
@@ -541,23 +565,47 @@ export type Database = {
       }
       promocoes_goodzap: {
         Row: {
+          agendamento_ativo: boolean
+          agendamento_data_final: string | null
+          agendamento_data_inicio: string | null
+          agendamento_dias_semana: number[] | null
+          agendamento_horarios: string[] | null
+          agendamento_timezone: string
+          agendamento_tipo: string | null
           ativa: boolean | null
           created_at: string
           id: number
+          next_run_at: string | null
           promocao: string
           regras: string | null
         }
         Insert: {
+          agendamento_ativo?: boolean
+          agendamento_data_final?: string | null
+          agendamento_data_inicio?: string | null
+          agendamento_dias_semana?: number[] | null
+          agendamento_horarios?: string[] | null
+          agendamento_timezone?: string
+          agendamento_tipo?: string | null
           ativa?: boolean | null
           created_at?: string
           id?: number
+          next_run_at?: string | null
           promocao: string
           regras?: string | null
         }
         Update: {
+          agendamento_ativo?: boolean
+          agendamento_data_final?: string | null
+          agendamento_data_inicio?: string | null
+          agendamento_dias_semana?: number[] | null
+          agendamento_horarios?: string[] | null
+          agendamento_timezone?: string
+          agendamento_tipo?: string | null
           ativa?: boolean | null
           created_at?: string
           id?: number
+          next_run_at?: string | null
           promocao?: string
           regras?: string | null
         }
@@ -565,34 +613,58 @@ export type Database = {
       }
       recuperacao_clientes: {
         Row: {
+          agendamento_ativo: boolean
+          agendamento_data_final: string | null
+          agendamento_data_inicio: string | null
+          agendamento_dias_semana: number[] | null
+          agendamento_horarios: string[] | null
+          agendamento_timezone: string
+          agendamento_tipo: string | null
           ativa_promocao: string | null
           created_at: string
           data_final: string | null
           data_inicio: string | null
           id: number
           mensagem: string | null
+          next_run_at: string | null
           promocao: string | null
           regras: string | null
           status: string | null
         }
         Insert: {
+          agendamento_ativo?: boolean
+          agendamento_data_final?: string | null
+          agendamento_data_inicio?: string | null
+          agendamento_dias_semana?: number[] | null
+          agendamento_horarios?: string[] | null
+          agendamento_timezone?: string
+          agendamento_tipo?: string | null
           ativa_promocao?: string | null
           created_at?: string
           data_final?: string | null
           data_inicio?: string | null
           id?: number
           mensagem?: string | null
+          next_run_at?: string | null
           promocao?: string | null
           regras?: string | null
           status?: string | null
         }
         Update: {
+          agendamento_ativo?: boolean
+          agendamento_data_final?: string | null
+          agendamento_data_inicio?: string | null
+          agendamento_dias_semana?: number[] | null
+          agendamento_horarios?: string[] | null
+          agendamento_timezone?: string
+          agendamento_tipo?: string | null
           ativa_promocao?: string | null
           created_at?: string
           data_final?: string | null
           data_inicio?: string | null
           id?: number
           mensagem?: string | null
+          next_run_at?: string | null
           promocao?: string | null
           regras?: string | null
           status?: string | null
@@ -722,6 +794,18 @@ export type Database = {
     }
     Functions: {
       atualizar_metricas_clientes: { Args: never; Returns: undefined }
+      calcular_next_run_at: {
+        Args: {
+          p_ativo: boolean
+          p_data_final: string
+          p_data_inicio: string
+          p_dias_semana: number[]
+          p_horarios: string[]
+          p_timezone: string
+          p_tipo: string
+        }
+        Returns: string
+      }
       get_full_config: { Args: never; Returns: Json }
       get_user_role: {
         Args: { _user_id: string }
