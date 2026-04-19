@@ -136,7 +136,46 @@ const Campanhas = () => {
     },
   });
 
-  const saveAniversarioMutation = useMutation({
+  const savePromoMutation = useMutation({
+    mutationFn: async (data: { id?: number; promocao: string; regras: string }) => {
+      if (data.id) {
+        const { error } = await supabase
+          .from("promocoes_goodzap")
+          .update({ promocao: data.promocao, regras: data.regras })
+          .eq("id", data.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("promocoes_goodzap")
+          .insert([{ promocao: data.promocao, regras: data.regras, ativa: false }]);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promocoes_goodzap"] });
+      setPromoDialogOpen(false);
+      setEditingPromo(null);
+      toast({ title: "Sucesso!", description: "Promoção salva." });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao salvar promoção.", variant: "destructive" });
+    },
+  });
+
+  const deletePromoMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await supabase.from("promocoes_goodzap").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promocoes_goodzap"] });
+      setPromoToDelete(null);
+      toast({ title: "Sucesso!", description: "Promoção excluída." });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao excluir.", variant: "destructive" });
+    },
+  });
     mutationFn: async (data: typeof aniversarioForm) => {
       if (aniversario?.id) {
         const { error } = await supabase
