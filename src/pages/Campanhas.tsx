@@ -5,7 +5,25 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Gift, Users, Plus, Sparkles, Save, Calendar } from "lucide-react";
+import { Megaphone, Gift, Users, Plus, Sparkles, Save, Calendar, Pencil, Trash2 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
@@ -27,11 +45,17 @@ const Campanhas = () => {
   const [recuperacaoForm, setRecuperacaoForm] = useState({
     mensagem: "",
     promocao: "",
+    regras: "",
     data_inicio: "",
     data_final: "",
     status: "inativo",
     ativa_promocao: "nao",
   });
+
+  // Promocoes Ativas - CRUD state
+  const [promoDialogOpen, setPromoDialogOpen] = useState(false);
+  const [editingPromo, setEditingPromo] = useState<{ id?: number; promocao: string; regras: string } | null>(null);
+  const [promoToDelete, setPromoToDelete] = useState<number | null>(null);
 
   const { data: promocoes, isLoading: loadingPromocoes } = useQuery({
     queryKey: ["promocoes_goodzap"],
@@ -89,6 +113,7 @@ const Campanhas = () => {
       setRecuperacaoForm({
         mensagem: recuperacao.mensagem || "",
         promocao: recuperacao.promocao || "",
+        regras: (recuperacao as any).regras || "",
         data_inicio: recuperacao.data_inicio ? new Date(recuperacao.data_inicio).toISOString().split('T')[0] : "",
         data_final: recuperacao.data_final ? new Date(recuperacao.data_final).toISOString().split('T')[0] : "",
         status: recuperacao.status || "inativo",
@@ -108,6 +133,47 @@ const Campanhas = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["promocoes_goodzap"] });
       toast({ title: "Sucesso!", description: "Promoção atualizada." });
+    },
+  });
+
+  const savePromoMutation = useMutation({
+    mutationFn: async (data: { id?: number; promocao: string; regras: string }) => {
+      if (data.id) {
+        const { error } = await supabase
+          .from("promocoes_goodzap")
+          .update({ promocao: data.promocao, regras: data.regras })
+          .eq("id", data.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase
+          .from("promocoes_goodzap")
+          .insert([{ promocao: data.promocao, regras: data.regras, ativa: false }]);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promocoes_goodzap"] });
+      setPromoDialogOpen(false);
+      setEditingPromo(null);
+      toast({ title: "Sucesso!", description: "Promoção salva." });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao salvar promoção.", variant: "destructive" });
+    },
+  });
+
+  const deletePromoMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await supabase.from("promocoes_goodzap").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["promocoes_goodzap"] });
+      setPromoToDelete(null);
+      toast({ title: "Sucesso!", description: "Promoção excluída." });
+    },
+    onError: () => {
+      toast({ title: "Erro", description: "Falha ao excluir.", variant: "destructive" });
     },
   });
 
@@ -146,13 +212,13 @@ const Campanhas = () => {
       if (recuperacao?.id) {
         const { error } = await supabase
           .from("recuperacao_clientes")
-          .update(dataToSave)
+          .update(dataToSave as any)
           .eq("id", recuperacao.id);
         if (error) throw error;
       } else {
         const { error } = await supabase
           .from("recuperacao_clientes")
-          .insert([dataToSave]);
+          .insert([dataToSave] as any);
         if (error) throw error;
       }
     },
@@ -186,9 +252,15 @@ const Campanhas = () => {
             Gerencie suas campanhas de marketing
           </p>
         </div>
-        <Button className="neon-glow-green">
+        <Button
+          className="neon-glow-green"
+          onClick={() => {
+            setEditingPromo({ promocao: "", regras: "" });
+            setPromoDialogOpen(true);
+          }}
+        >
           <Plus className="h-4 w-4 mr-2" />
-          Nova Campanha
+          Nova Promoção
         </Button>
       </div>
 
@@ -368,14 +440,25 @@ const Campanhas = () => {
             </div>
             
             {recuperacaoForm.ativa_promocao === "sim" && (
-              <div className="space-y-2">
-                <Label>Descrição da promoção</Label>
-                <Textarea 
-                  value={recuperacaoForm.promocao}
-                  onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, promocao: e.target.value }))}
-                  placeholder="Ex: 15% de desconto na próxima compra usando o código VOLTEI15"
-                  className="bg-muted/50 min-h-[80px]"
-                />
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label>Descrição da promoção</Label>
+                  <Textarea 
+                    value={recuperacaoForm.promocao}
+                    onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, promocao: e.target.value }))}
+                    placeholder="Ex: 15% de desconto na próxima compra usando o código VOLTEI15"
+                    className="bg-muted/50 min-h-[80px]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>Regras da Promoção</Label>
+                  <Textarea 
+                    value={recuperacaoForm.regras}
+                    onChange={(e) => setRecuperacaoForm(prev => ({ ...prev, regras: e.target.value }))}
+                    placeholder="Ex: Válido apenas para clientes sem compras nos últimos 60 dias. Não cumulativo com outras promoções."
+                    className="bg-muted/50 min-h-[80px]"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -394,11 +477,26 @@ const Campanhas = () => {
       {/* Promotions List */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-accent" />
-            Promoções Ativas
-          </CardTitle>
-          <CardDescription>Lista de promoções do sistema</CardDescription>
+          <div className="flex items-center justify-between">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Sparkles className="h-5 w-5 text-accent" />
+                Promoções Ativas
+              </CardTitle>
+              <CardDescription>Lista de promoções do sistema</CardDescription>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setEditingPromo({ promocao: "", regras: "" });
+                setPromoDialogOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Nova
+            </Button>
+          </div>
         </CardHeader>
         <CardContent>
           {promocoes && promocoes.length > 0 ? (
@@ -406,18 +504,37 @@ const Campanhas = () => {
               {promocoes.map((promo) => (
                 <div 
                   key={promo.id} 
-                  className="flex items-center justify-between p-4 rounded-lg bg-muted/30 border border-border/50"
+                  className="flex items-center justify-between gap-4 p-4 rounded-lg bg-muted/30 border border-border/50"
                 >
-                  <div className="flex-1">
+                  <div className="flex-1 min-w-0">
                     <h4 className="font-medium">{promo.promocao}</h4>
                     {promo.regras && (
-                      <p className="text-sm text-muted-foreground mt-1">{promo.regras}</p>
+                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{promo.regras}</p>
                     )}
                   </div>
-                  <Switch 
-                    checked={promo.ativa || false}
-                    onCheckedChange={(checked) => togglePromoMutation.mutate({ id: promo.id, ativa: checked })}
-                  />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Switch 
+                      checked={promo.ativa || false}
+                      onCheckedChange={(checked) => togglePromoMutation.mutate({ id: promo.id, ativa: checked })}
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditingPromo({ id: promo.id, promocao: promo.promocao || "", regras: promo.regras || "" });
+                        setPromoDialogOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setPromoToDelete(promo.id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -429,6 +546,77 @@ const Campanhas = () => {
           )}
         </CardContent>
       </Card>
+
+      {/* Promo Edit/Create Dialog */}
+      <Dialog open={promoDialogOpen} onOpenChange={(open) => {
+        setPromoDialogOpen(open);
+        if (!open) setEditingPromo(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{editingPromo?.id ? "Editar Promoção" : "Nova Promoção"}</DialogTitle>
+            <DialogDescription>
+              Preencha o nome e as regras da promoção.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label>Nome da promoção</Label>
+              <Input
+                value={editingPromo?.promocao || ""}
+                onChange={(e) => setEditingPromo(prev => prev ? { ...prev, promocao: e.target.value } : prev)}
+                placeholder="Ex: Promoção Dia dos Namorados"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Regras da Promoção</Label>
+              <Textarea
+                value={editingPromo?.regras || ""}
+                onChange={(e) => setEditingPromo(prev => prev ? { ...prev, regras: e.target.value } : prev)}
+                placeholder="Ex: 20% de desconto em pizzas grandes às quartas-feiras. Não cumulativo."
+                className="min-h-[100px]"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPromoDialogOpen(false)}>Cancelar</Button>
+            <Button
+              onClick={() => {
+                if (!editingPromo?.promocao?.trim()) {
+                  toast({ title: "Atenção", description: "Informe o nome da promoção.", variant: "destructive" });
+                  return;
+                }
+                savePromoMutation.mutate(editingPromo);
+              }}
+              disabled={savePromoMutation.isPending}
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {savePromoMutation.isPending ? "Salvando..." : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={promoToDelete !== null} onOpenChange={(open) => !open && setPromoToDelete(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir promoção?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Esta ação não pode ser desfeita. A promoção será removida permanentemente.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => promoToDelete && deletePromoMutation.mutate(promoToDelete)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };

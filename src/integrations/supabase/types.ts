@@ -233,6 +233,7 @@ export type Database = {
           distancia_maxima: number | null
           goodzap_status: string | null
           id: number
+          model: string | null
           session: string | null
           tempo_atraso_minutos: number | null
           tempo_entrega_minutos: number | null
@@ -243,6 +244,7 @@ export type Database = {
           distancia_maxima?: number | null
           goodzap_status?: string | null
           id?: number
+          model?: string | null
           session?: string | null
           tempo_atraso_minutos?: number | null
           tempo_entrega_minutos?: number | null
@@ -253,6 +255,7 @@ export type Database = {
           distancia_maxima?: number | null
           goodzap_status?: string | null
           id?: number
+          model?: string | null
           session?: string | null
           tempo_atraso_minutos?: number | null
           tempo_entrega_minutos?: number | null
@@ -373,6 +376,24 @@ export type Database = {
           created_at?: string
           detalhes?: string | null
           horario?: string
+          id?: number
+        }
+        Relationships: []
+      }
+      keep_alive: {
+        Row: {
+          check: string | null
+          created_at: string
+          id: number
+        }
+        Insert: {
+          check?: string | null
+          created_at?: string
+          id?: number
+        }
+        Update: {
+          check?: string | null
+          created_at?: string
           id?: number
         }
         Relationships: []
@@ -551,6 +572,7 @@ export type Database = {
           id: number
           mensagem: string | null
           promocao: string | null
+          regras: string | null
           status: string | null
         }
         Insert: {
@@ -561,6 +583,7 @@ export type Database = {
           id?: number
           mensagem?: string | null
           promocao?: string | null
+          regras?: string | null
           status?: string | null
         }
         Update: {
@@ -571,6 +594,7 @@ export type Database = {
           id?: number
           mensagem?: string | null
           promocao?: string | null
+          regras?: string | null
           status?: string | null
         }
         Relationships: []
