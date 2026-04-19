@@ -252,9 +252,15 @@ const Campanhas = () => {
             Gerencie suas campanhas de marketing
           </p>
         </div>
-        <Button className="neon-glow-green">
+        <Button
+          className="neon-glow-green"
+          onClick={() => {
+            setEditingPromo({ promocao: "", regras: "" });
+            setPromoDialogOpen(true);
+          }}
+        >
           <Plus className="h-4 w-4 mr-2" />
-          Nova Campanha
+          Nova Promoção
         </Button>
       </div>
 
