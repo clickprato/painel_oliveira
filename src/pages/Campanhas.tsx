@@ -321,134 +321,106 @@ const Campanhas = () => {
         </Button>
       </div>
 
-      {/* Promotions List - moved to top */}
-      {/* Aniversariantes */}
-      <Card className="glass-card neon-border" data-section="aniversariantes">
+      {/* Promotions List */}
+      <Card className="glass-card neon-border">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Gift className="h-5 w-5 text-secondary" />
-                Aniversariantes
+                <Sparkles className="h-5 w-5 text-accent" />
+                Promoções Ativas
               </CardTitle>
-              <CardDescription>
-                Envie até 3 mensagens automáticas para clientes aniversariantes
-              </CardDescription>
+              <CardDescription>Lista de promoções do sistema</CardDescription>
             </div>
-            <div className="flex items-center gap-3">
-              <Badge
-                variant={aniversarioForm.status === "ativo" ? "default" : "secondary"}
-                className={
-                  aniversarioForm.status === "ativo"
-                    ? "bg-green-500/20 text-green-400 border-green-500/50"
-                    : ""
-                }
-              >
-                {aniversarioForm.status === "ativo" ? "Ativo" : "Inativo"}
-              </Badge>
-              <Switch
-                checked={aniversarioForm.status === "ativo"}
-                onCheckedChange={(checked) =>
-                  setAniversarioForm((prev) => ({
-                    ...prev,
-                    status: checked ? "ativo" : "inativo",
-                  }))
-                }
-              />
-            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
+                setPromoDialogOpen(true);
+              }}
+            >
+              <Plus className="h-4 w-4 mr-2" />
+              Nova
+            </Button>
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-2">
-            <Label>Quantidade de mensagens a enviar</Label>
-            <div className="flex gap-2">
-              {[1, 2, 3].map((num) => (
-                <Button
-                  key={num}
-                  variant={aniversarioForm.quant_msg === num ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => setAniversarioForm((prev) => ({ ...prev, quant_msg: num }))}
-                  className={aniversarioForm.quant_msg === num ? "neon-glow-magenta" : ""}
+        <CardContent>
+          {promocoes && promocoes.length > 0 ? (
+            <div className="space-y-4">
+              {promocoes.map((promo: any) => (
+                <div
+                  key={promo.id}
+                  className="flex items-center justify-between gap-4 p-4 rounded-lg bg-muted/30 border border-border/50"
                 >
-                  {num} {num === 1 ? "mensagem" : "mensagens"}
-                </Button>
+                  <div className="flex-1 min-w-0">
+                    <h4 className="font-medium">{promo.promocao}</h4>
+                    {promo.regras && (
+                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
+                        {promo.regras}
+                      </p>
+                    )}
+                    {promo.agendamento_ativo && (
+                      <div className="flex items-center gap-2 mt-2">
+                        <Badge
+                          variant="secondary"
+                          className="bg-primary/15 border-primary/40 text-xs"
+                        >
+                          📅 Agendada
+                        </Badge>
+                        {promo.next_run_at && (
+                          <span className="text-xs text-muted-foreground">
+                            próx:{" "}
+                            {new Date(promo.next_run_at).toLocaleString("pt-BR", {
+                              day: "2-digit",
+                              month: "2-digit",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </span>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Switch
+                      checked={promo.ativa || false}
+                      onCheckedChange={(checked) =>
+                        togglePromoMutation.mutate({ id: promo.id, ativa: checked })
+                      }
+                    />
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => {
+                        setEditingPromo({
+                          id: promo.id,
+                          promocao: promo.promocao || "",
+                          regras: promo.regras || "",
+                          agenda: fromRow(promo),
+                        });
+                        setPromoDialogOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => setPromoToDelete(promo.id)}
+                    >
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                </div>
               ))}
             </div>
-          </div>
-
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <Label className="flex items-center gap-2">
-                Mensagem 1
-                <span className="text-xs text-muted-foreground">
-                  (7 dias antes do aniversário)
-                </span>
-              </Label>
-              <Textarea
-                value={aniversarioForm.mensagem_1}
-                onChange={(e) =>
-                  setAniversarioForm((prev) => ({ ...prev, mensagem_1: e.target.value }))
-                }
-                placeholder="Ex: Feliz aniversário, {nome}! 🎂 Temos um presente especial para você..."
-                className="bg-muted/50 min-h-[80px]"
-              />
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              <Megaphone className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p>Nenhuma promoção cadastrada</p>
             </div>
-
-            {aniversarioForm.quant_msg >= 2 && (
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2">
-                  Mensagem 2
-                  <span className="text-xs text-muted-foreground">
-                    (enviada 3 dias antes do aniversário)
-                  </span>
-                </Label>
-                <Textarea
-                  value={aniversarioForm.mensagem_2}
-                  onChange={(e) =>
-                    setAniversarioForm((prev) => ({ ...prev, mensagem_2: e.target.value }))
-                  }
-                  placeholder="Ex: Oi {nome}! Não deixe seu presente de aniversário passar..."
-                  className="bg-muted/50 min-h-[80px]"
-                />
-              </div>
-            )}
-
-            {aniversarioForm.quant_msg >= 3 && (
-              <div className="space-y-2">
-                <Label className="flex items-center gap-2">
-                  Mensagem 3
-                  <span className="text-xs text-muted-foreground">
-                    (enviada no dia do aniversário)
-                  </span>
-                </Label>
-                <Textarea
-                  value={aniversarioForm.mensagem_3}
-                  onChange={(e) =>
-                    setAniversarioForm((prev) => ({ ...prev, mensagem_3: e.target.value }))
-                  }
-                  placeholder="Ex: Última chance, {nome}! Seu desconto de aniversário expira hoje..."
-                  className="bg-muted/50 min-h-[80px]"
-                />
-              </div>
-            )}
-          </div>
-
-          <AgendamentoCard
-            value={aniversarioAgenda}
-            onChange={setAniversarioAgenda}
-            accentClass="neon-glow-magenta"
-          />
-
-          <Button
-            onClick={() => saveAniversarioMutation.mutate()}
-            disabled={saveAniversarioMutation.isPending}
-            className="neon-glow-magenta"
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveAniversarioMutation.isPending
-              ? "Salvando..."
-              : "Salvar Campanha de Aniversário"}
-          </Button>
+          )}
         </CardContent>
       </Card>
 
@@ -593,106 +565,133 @@ const Campanhas = () => {
         </CardContent>
       </Card>
 
-      {/* Promotions List */}
+      {/* Aniversariantes */}
       <Card className="glass-card neon-border">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-accent" />
-                Promoções Ativas
+                <Gift className="h-5 w-5 text-secondary" />
+                Aniversariantes
               </CardTitle>
-              <CardDescription>Lista de promoções do sistema</CardDescription>
+              <CardDescription>
+                Envie até 3 mensagens automáticas para clientes aniversariantes
+              </CardDescription>
             </div>
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
-                setPromoDialogOpen(true);
-              }}
-            >
-              <Plus className="h-4 w-4 mr-2" />
-              Nova
-            </Button>
+            <div className="flex items-center gap-3">
+              <Badge
+                variant={aniversarioForm.status === "ativo" ? "default" : "secondary"}
+                className={
+                  aniversarioForm.status === "ativo"
+                    ? "bg-green-500/20 text-green-400 border-green-500/50"
+                    : ""
+                }
+              >
+                {aniversarioForm.status === "ativo" ? "Ativo" : "Inativo"}
+              </Badge>
+              <Switch
+                checked={aniversarioForm.status === "ativo"}
+                onCheckedChange={(checked) =>
+                  setAniversarioForm((prev) => ({
+                    ...prev,
+                    status: checked ? "ativo" : "inativo",
+                  }))
+                }
+              />
+            </div>
           </div>
         </CardHeader>
-        <CardContent>
-          {promocoes && promocoes.length > 0 ? (
-            <div className="space-y-4">
-              {promocoes.map((promo: any) => (
-                <div
-                  key={promo.id}
-                  className="flex items-center justify-between gap-4 p-4 rounded-lg bg-muted/30 border border-border/50"
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <Label>Quantidade de mensagens a enviar</Label>
+            <div className="flex gap-2">
+              {[1, 2, 3].map((num) => (
+                <Button
+                  key={num}
+                  variant={aniversarioForm.quant_msg === num ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => setAniversarioForm((prev) => ({ ...prev, quant_msg: num }))}
+                  className={aniversarioForm.quant_msg === num ? "neon-glow-magenta" : ""}
                 >
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium">{promo.promocao}</h4>
-                    {promo.regras && (
-                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
-                        {promo.regras}
-                      </p>
-                    )}
-                    {promo.agendamento_ativo && (
-                      <div className="flex items-center gap-2 mt-2">
-                        <Badge
-                          variant="secondary"
-                          className="bg-primary/15 border-primary/40 text-xs"
-                        >
-                          📅 Agendada
-                        </Badge>
-                        {promo.next_run_at && (
-                          <span className="text-xs text-muted-foreground">
-                            próx:{" "}
-                            {new Date(promo.next_run_at).toLocaleString("pt-BR", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Switch
-                      checked={promo.ativa || false}
-                      onCheckedChange={(checked) =>
-                        togglePromoMutation.mutate({ id: promo.id, ativa: checked })
-                      }
-                    />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => {
-                        setEditingPromo({
-                          id: promo.id,
-                          promocao: promo.promocao || "",
-                          regras: promo.regras || "",
-                          agenda: fromRow(promo),
-                        });
-                        setPromoDialogOpen(true);
-                      }}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => setPromoToDelete(promo.id)}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
+                  {num} {num === 1 ? "mensagem" : "mensagens"}
+                </Button>
               ))}
             </div>
-          ) : (
-            <div className="text-center py-8 text-muted-foreground">
-              <Megaphone className="h-12 w-12 mx-auto mb-4 opacity-50" />
-              <p>Nenhuma promoção cadastrada</p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label className="flex items-center gap-2">
+                Mensagem 1
+                <span className="text-xs text-muted-foreground">
+                  (7 dias antes do aniversário)
+                </span>
+              </Label>
+              <Textarea
+                value={aniversarioForm.mensagem_1}
+                onChange={(e) =>
+                  setAniversarioForm((prev) => ({ ...prev, mensagem_1: e.target.value }))
+                }
+                placeholder="Ex: Feliz aniversário, {nome}! 🎂 Temos um presente especial para você..."
+                className="bg-muted/50 min-h-[80px]"
+              />
             </div>
-          )}
+
+            {aniversarioForm.quant_msg >= 2 && (
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2">
+                  Mensagem 2
+                  <span className="text-xs text-muted-foreground">
+                    (enviada 3 dias antes do aniversário)
+                  </span>
+                </Label>
+                <Textarea
+                  value={aniversarioForm.mensagem_2}
+                  onChange={(e) =>
+                    setAniversarioForm((prev) => ({ ...prev, mensagem_2: e.target.value }))
+                  }
+                  placeholder="Ex: Oi {nome}! Não deixe seu presente de aniversário passar..."
+                  className="bg-muted/50 min-h-[80px]"
+                />
+              </div>
+            )}
+
+            {aniversarioForm.quant_msg >= 3 && (
+              <div className="space-y-2">
+                <Label className="flex items-center gap-2">
+                  Mensagem 3
+                  <span className="text-xs text-muted-foreground">
+                    (enviada no dia do aniversário)
+                  </span>
+                </Label>
+                <Textarea
+                  value={aniversarioForm.mensagem_3}
+                  onChange={(e) =>
+                    setAniversarioForm((prev) => ({ ...prev, mensagem_3: e.target.value }))
+                  }
+                  placeholder="Ex: Última chance, {nome}! Seu desconto de aniversário expira hoje..."
+                  className="bg-muted/50 min-h-[80px]"
+                />
+              </div>
+            )}
+          </div>
+
+          <AgendamentoCard
+            value={aniversarioAgenda}
+            onChange={setAniversarioAgenda}
+            accentClass="neon-glow-magenta"
+          />
+
+          <Button
+            onClick={() => saveAniversarioMutation.mutate()}
+            disabled={saveAniversarioMutation.isPending}
+            className="neon-glow-magenta"
+          >
+            <Save className="h-4 w-4 mr-2" />
+            {saveAniversarioMutation.isPending
+              ? "Salvando..."
+              : "Salvar Campanha de Aniversário"}
+          </Button>
         </CardContent>
       </Card>
 
