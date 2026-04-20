@@ -321,8 +321,9 @@ const Campanhas = () => {
         </Button>
       </div>
 
+      {/* Promotions List - moved to top */}
       {/* Aniversariantes */}
-      <Card className="glass-card neon-border">
+      <Card className="glass-card neon-border" data-section="aniversariantes">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
