@@ -9,10 +9,24 @@ const ADMIN_BYPASS_ROUTES = ["/reservas"];
 export function useModel() {
   const { data: model, isLoading } = useQuery({
     queryKey: ["panel_model"],
-    queryFn: async () => {
-      // The 'model' column doesn't exist yet in configuracoes_goodzap
-      // Default to "advanced" to unlock all features
-      return "advanced" as PanelModel;
+    queryFn: async (): Promise<PanelModel> => {
+      const { data, error } = await supabase
+        .from("configuracoes_goodzap")
+        .select("model")
+        .eq("id", 1)
+        .maybeSingle();
+
+      if (error) {
+        console.error("[useModel] erro ao buscar model:", error);
+        return "standard";
+      }
+
+      const raw = (data?.model ?? "standard").toString().toLowerCase().trim();
+      // aceita "avancado", "avançado", "advanced"
+      if (raw === "advanced" || raw === "avancado" || raw === "avançado") {
+        return "advanced";
+      }
+      return "standard";
     },
     staleTime: 1000 * 60 * 5,
   });
