@@ -575,6 +575,7 @@ export type Database = {
           ativa: boolean | null
           created_at: string
           id: number
+          imagem_promocao: string | null
           next_run_at: string | null
           promocao: string
           regras: string | null
@@ -590,6 +591,7 @@ export type Database = {
           ativa?: boolean | null
           created_at?: string
           id?: number
+          imagem_promocao?: string | null
           next_run_at?: string | null
           promocao: string
           regras?: string | null
@@ -605,6 +607,7 @@ export type Database = {
           ativa?: boolean | null
           created_at?: string
           id?: number
+          imagem_promocao?: string | null
           next_run_at?: string | null
           promocao?: string
           regras?: string | null
