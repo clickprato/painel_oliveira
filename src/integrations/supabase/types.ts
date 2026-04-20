@@ -797,6 +797,15 @@ export type Database = {
     }
     Functions: {
       atualizar_metricas_clientes: { Args: never; Returns: undefined }
+      buscar_disparos_prontos: {
+        Args: { p_limite?: number }
+        Returns: {
+          dados: Json
+          id: number
+          next_run_at: string
+          origem: string
+        }[]
+      }
       calcular_next_run_at: {
         Args: {
           p_ativo: boolean
