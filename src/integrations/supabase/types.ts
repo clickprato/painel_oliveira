@@ -524,6 +524,7 @@ export type Database = {
           next_run_at: string | null
           quant_msg: number | null
           status: string | null
+          ultimo_disparo_at: string | null
         }
         Insert: {
           agendamento_ativo?: boolean
@@ -542,6 +543,7 @@ export type Database = {
           next_run_at?: string | null
           quant_msg?: number | null
           status?: string | null
+          ultimo_disparo_at?: string | null
         }
         Update: {
           agendamento_ativo?: boolean
@@ -560,6 +562,7 @@ export type Database = {
           next_run_at?: string | null
           quant_msg?: number | null
           status?: string | null
+          ultimo_disparo_at?: string | null
         }
         Relationships: []
       }
@@ -579,6 +582,7 @@ export type Database = {
           next_run_at: string | null
           promocao: string
           regras: string | null
+          ultimo_disparo_at: string | null
         }
         Insert: {
           agendamento_ativo?: boolean
@@ -595,6 +599,7 @@ export type Database = {
           next_run_at?: string | null
           promocao: string
           regras?: string | null
+          ultimo_disparo_at?: string | null
         }
         Update: {
           agendamento_ativo?: boolean
@@ -611,6 +616,7 @@ export type Database = {
           next_run_at?: string | null
           promocao?: string
           regras?: string | null
+          ultimo_disparo_at?: string | null
         }
         Relationships: []
       }
@@ -633,6 +639,7 @@ export type Database = {
           promocao: string | null
           regras: string | null
           status: string | null
+          ultimo_disparo_at: string | null
         }
         Insert: {
           agendamento_ativo?: boolean
@@ -652,6 +659,7 @@ export type Database = {
           promocao?: string | null
           regras?: string | null
           status?: string | null
+          ultimo_disparo_at?: string | null
         }
         Update: {
           agendamento_ativo?: boolean
@@ -671,6 +679,7 @@ export type Database = {
           promocao?: string | null
           regras?: string | null
           status?: string | null
+          ultimo_disparo_at?: string | null
         }
         Relationships: []
       }
@@ -788,6 +797,30 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      webhooks_campanhas: {
+        Row: {
+          id: number
+          updated_at: string
+          webhook_aniversariantes: string | null
+          webhook_promocoes: string | null
+          webhook_recuperacao: string | null
+        }
+        Insert: {
+          id?: number
+          updated_at?: string
+          webhook_aniversariantes?: string | null
+          webhook_promocoes?: string | null
+          webhook_recuperacao?: string | null
+        }
+        Update: {
+          id?: number
+          updated_at?: string
+          webhook_aniversariantes?: string | null
+          webhook_promocoes?: string | null
+          webhook_recuperacao?: string | null
         }
         Relationships: []
       }
