@@ -137,8 +137,8 @@ const Horarios = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="min-w-0">
           <h2 className="text-3xl font-bold mb-2">
             <span className="neon-text-cyan">Horários</span> de Funcionamento
           </h2>
@@ -150,7 +150,7 @@ const Horarios = () => {
           <Button
             onClick={() => initMutation.mutate()}
             disabled={initMutation.isPending}
-            className="gap-2"
+            className="gap-2 shrink-0"
           >
             <Plus className="h-4 w-4" />
             Criar Dias Faltantes ({diasFaltando.length})
@@ -172,13 +172,13 @@ const Horarios = () => {
               {horarios.map((dia) => (
                 <div 
                   key={dia.dia_semana_id}
-                  className={`flex items-center justify-between p-4 rounded-lg border transition-colors ${
+                  className={`flex items-center justify-between gap-3 flex-wrap p-4 rounded-lg border transition-colors ${
                     dia.ativo 
                       ? "bg-primary/5 border-primary/30" 
                       : "bg-muted/30 border-border/50"
                   }`}
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 min-w-0">
                     <Switch 
                       checked={dia.ativo}
                       onCheckedChange={(checked) => toggleMutation.mutate({ 
@@ -186,16 +186,16 @@ const Horarios = () => {
                         ativo: checked 
                       })}
                     />
-                    <div>
-                      <h4 className={`font-medium ${dia.ativo ? "text-foreground" : "text-muted-foreground"}`}>
+                    <div className="min-w-0">
+                      <h4 className={`font-medium truncate ${dia.ativo ? "text-foreground" : "text-muted-foreground"}`}>
                         {dia.dia_semana_nome}
                       </h4>
                     </div>
                   </div>
                   
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-3 flex-wrap">
                     {dia.ativo && (
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <Badge variant="outline" className="neon-text-cyan">
                           <Clock className="h-3 w-3 mr-1" />
                           {dia.abre_as}

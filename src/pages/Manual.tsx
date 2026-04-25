@@ -83,7 +83,7 @@ const Manual = () => {
               <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">{block.text}</p>
             </div>
           ))}
-          <div className="flex items-center gap-2 pt-2">
+          <div className="flex items-center gap-2 pt-2 flex-wrap">
             <Badge className="bg-primary/20 text-primary border-primary/30">Painel</Badge>
             <ArrowRight className="h-4 w-4 text-muted-foreground" />
             <Badge className="bg-secondary/20 text-secondary border-secondary/30">n8n</Badge>

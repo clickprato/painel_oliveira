@@ -302,15 +302,15 @@ const Campanhas = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="min-w-0">
           <h2 className="text-3xl font-bold mb-2">
             <span className="neon-text-green">Campanhas</span> e Promoções
           </h2>
           <p className="text-muted-foreground">Gerencie suas campanhas de marketing</p>
         </div>
         <Button
-          className="neon-glow-green"
+          className="neon-glow-green shrink-0"
           onClick={() => {
             setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
             setPromoDialogOpen(true);
@@ -324,10 +324,10 @@ const Campanhas = () => {
       {/* Promotions List */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-accent" />
+                <Sparkles className="h-5 w-5 text-accent shrink-0" />
                 Promoções Ativas
               </CardTitle>
               <CardDescription>Lista de promoções do sistema</CardDescription>
@@ -335,6 +335,7 @@ const Campanhas = () => {
             <Button
               size="sm"
               variant="outline"
+              className="shrink-0"
               onClick={() => {
                 setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
                 setPromoDialogOpen(true);
@@ -351,7 +352,7 @@ const Campanhas = () => {
               {promocoes.map((promo: any) => (
                 <div
                   key={promo.id}
-                  className="flex items-center justify-between gap-4 p-4 rounded-lg bg-muted/30 border border-border/50"
+                  className="flex items-center justify-between gap-4 flex-wrap p-4 rounded-lg bg-muted/30 border border-border/50"
                 >
                   <div className="flex-1 min-w-0">
                     <h4 className="font-medium">{promo.promocao}</h4>
@@ -427,17 +428,17 @@ const Campanhas = () => {
       {/* Recuperação de Clientes */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
+                <Users className="h-5 w-5 text-primary shrink-0" />
                 Recuperação de Clientes
               </CardTitle>
               <CardDescription>
                 Reative clientes inativos com ofertas especiais baseadas no período sem compras
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <Badge
                 variant={recuperacaoForm.status === "ativo" ? "default" : "secondary"}
                 className={
@@ -568,17 +569,17 @@ const Campanhas = () => {
       {/* Aniversariantes */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
-                <Gift className="h-5 w-5 text-secondary" />
+                <Gift className="h-5 w-5 text-secondary shrink-0" />
                 Aniversariantes
               </CardTitle>
               <CardDescription>
                 Envie até 3 mensagens automáticas para clientes aniversariantes
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <Badge
                 variant={aniversarioForm.status === "ativo" ? "default" : "secondary"}
                 className={
