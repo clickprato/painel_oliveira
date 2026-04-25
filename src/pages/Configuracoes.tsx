@@ -13,6 +13,7 @@ import { useUserRole } from "@/hooks/useUserRole";
 
 const Configuracoes = () => {
   const queryClient = useQueryClient();
+  const { isSuperAdmin } = useUserRole();
   
   // Form states
   const [formData, setFormData] = useState({
