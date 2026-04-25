@@ -123,9 +123,36 @@ const Configuracoes = () => {
     }
   }, [config]);
 
+  useEffect(() => {
+    if (webhooks) {
+      setWebhooksForm({
+        webhook_promocoes: webhooks.webhook_promocoes ?? "",
+        webhook_recuperacao: webhooks.webhook_recuperacao ?? "",
+        webhook_aniversariantes: webhooks.webhook_aniversariantes ?? "",
+      });
+    }
+  }, [webhooks]);
+
   // Removed useEffect for telefones since we now display multiple
 
   // Mutations
+  const webhooksMutation = useMutation({
+    mutationFn: async (data: typeof webhooksForm) => {
+      const { error } = await supabase
+        .from("webhooks_campanhas")
+        .update({ ...data, updated_at: new Date().toISOString() })
+        .eq("id", 1);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["webhooks_campanhas"] });
+      toast({ title: "Sucesso!", description: "Webhooks salvos." });
+    },
+    onError: (e: any) => {
+      toast({ title: "Erro", description: e.message ?? "Falha ao salvar webhooks.", variant: "destructive" });
+    },
+  });
+
   const configMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       if (config?.id) {
