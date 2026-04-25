@@ -249,7 +249,7 @@ const Clientes = () => {
                   key={cliente.id}
                   className="p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-primary/50 transition-colors"
                 >
-                  <div className="flex items-start justify-between gap-3 flex-wrap">
+                  <div className="flex items-start justify-between gap-3">
                     <div
                       className="space-y-2 flex-1 min-w-0 cursor-pointer"
                       onClick={() => setSelectedCliente(cliente)}
@@ -262,44 +262,46 @@ const Clientes = () => {
                           </Badge>
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                         {cliente.whatsapp && (
-                          <span className="flex items-center gap-1">
+                          <span className="flex items-center gap-1 min-w-0">
                             <Phone className="h-3 w-3 shrink-0" />
-                            {cliente.whatsapp}
+                            <span className="truncate">{cliente.whatsapp}</span>
                           </span>
                         )}
                         {cliente.bairro && (
-                          <span className="flex items-center gap-1">
+                          <span className="flex items-center gap-1 min-w-0">
                             <MapPin className="h-3 w-3 shrink-0" />
-                            {cliente.bairro}, {cliente.cidade}
+                            <span className="truncate">{cliente.bairro}, {cliente.cidade}</span>
                           </span>
                         )}
                         {cliente.aniversario && (
-                          <span className="flex items-center gap-1">
+                          <span className="flex items-center gap-1 min-w-0">
                             <Calendar className="h-3 w-3 shrink-0" />
-                            {cliente.aniversario}
+                            <span className="truncate">{cliente.aniversario}</span>
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="text-right mr-2">
-                        <div className="text-sm text-muted-foreground">Compras</div>
-                        <div className="font-medium neon-text-cyan">{cliente.compras || 0}</div>
+                    <div className="flex flex-col items-end gap-2 shrink-0">
+                      <div className="text-right">
+                        <div className="text-xs text-muted-foreground">Compras</div>
+                        <div className="font-medium neon-text-cyan text-sm">{cliente.compras || 0}</div>
                         {cliente.total_gasto && (
                           <div className="text-xs text-accent">
                             R$ {cliente.total_gasto.toFixed(2).replace(".", ",")}
                           </div>
                         )}
                       </div>
-                      <Button variant="ghost" size="icon" onClick={() => openEdit(cliente)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => setDeleteTarget(cliente)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      <div className="flex items-center gap-1">
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(cliente)}>
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setDeleteTarget(cliente)}>
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </div>
