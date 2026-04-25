@@ -4,14 +4,16 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Settings, Clock, MapPin, Save, Zap, Gift, MessageSquare, Phone, Calendar, Star, Plus, Trash2 } from "lucide-react";
+import { Settings, Clock, MapPin, Save, Zap, Gift, MessageSquare, Phone, Calendar, Star, Plus, Trash2, Webhook } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const Configuracoes = () => {
   const queryClient = useQueryClient();
+  const { isSuperAdmin } = useUserRole();
   
   // Form states
   const [formData, setFormData] = useState({
@@ -31,7 +33,11 @@ const Configuracoes = () => {
   const [novaSaudacao, setNovaSaudacao] = useState("");
   const [novoHorarioExtra, setNovoHorarioExtra] = useState({ horario: "", detalhes: "" });
   const [novoNumeroEspecial, setNovoNumeroEspecial] = useState({ nome: "", telefone: "" });
-
+  const [webhooksForm, setWebhooksForm] = useState({
+    webhook_promocoes: "",
+    webhook_recuperacao: "",
+    webhook_aniversariantes: "",
+  });
   // Queries
   const { data: config, isLoading: loadingConfig } = useQuery({
     queryKey: ["configuracoes_goodzap"],
@@ -91,7 +97,20 @@ const Configuracoes = () => {
     },
   });
 
-  // Effects
+  const { data: webhooks } = useQuery({
+    queryKey: ["webhooks_campanhas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("webhooks_campanhas")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: isSuperAdmin,
+  });
+
   useEffect(() => {
     if (config) {
       setFormData({
@@ -104,9 +123,36 @@ const Configuracoes = () => {
     }
   }, [config]);
 
+  useEffect(() => {
+    if (webhooks) {
+      setWebhooksForm({
+        webhook_promocoes: webhooks.webhook_promocoes ?? "",
+        webhook_recuperacao: webhooks.webhook_recuperacao ?? "",
+        webhook_aniversariantes: webhooks.webhook_aniversariantes ?? "",
+      });
+    }
+  }, [webhooks]);
+
   // Removed useEffect for telefones since we now display multiple
 
   // Mutations
+  const webhooksMutation = useMutation({
+    mutationFn: async (data: typeof webhooksForm) => {
+      const { error } = await supabase
+        .from("webhooks_campanhas")
+        .update({ ...data, updated_at: new Date().toISOString() })
+        .eq("id", 1);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["webhooks_campanhas"] });
+      toast({ title: "Sucesso!", description: "Webhooks salvos." });
+    },
+    onError: (e: any) => {
+      toast({ title: "Erro", description: e.message ?? "Falha ao salvar webhooks.", variant: "destructive" });
+    },
+  });
+
   const configMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
       if (config?.id) {
@@ -717,6 +763,69 @@ const Configuracoes = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Webhooks de Campanhas - apenas super-admin */}
+        {isSuperAdmin && (
+          <Card className="glass-card neon-border">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Webhook className="h-5 w-5 text-primary" />
+                Webhooks de Campanhas
+              </CardTitle>
+              <CardDescription>
+                URLs disparadas automaticamente pelo cron quando uma campanha agendada
+                atinge o horário programado. Cada webhook recebe um POST JSON com todos
+                os dados da campanha.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Webhook Campanhas (Promoções Ativas)</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/promocoes"
+                  value={webhooksForm.webhook_promocoes}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_promocoes: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Webhook Recuperação (Recuperação de Clientes)</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/recuperacao"
+                  value={webhooksForm.webhook_recuperacao}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_recuperacao: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Webhook Aniversariantes</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/aniversariantes"
+                  value={webhooksForm.webhook_aniversariantes}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_aniversariantes: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <Button
+                onClick={() => webhooksMutation.mutate(webhooksForm)}
+                disabled={webhooksMutation.isPending}
+                className="w-full neon-glow-magenta"
+              >
+                <Save className="h-4 w-4 mr-2" />
+                {webhooksMutation.isPending ? "Salvando..." : "Salvar Webhooks"}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
