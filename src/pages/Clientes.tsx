@@ -204,8 +204,8 @@ const Clientes = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="min-w-0">
           <h2 className="text-3xl font-bold mb-2">
             <span className="neon-text-cyan">Clientes</span>
           </h2>
@@ -213,7 +213,7 @@ const Clientes = () => {
             {clientes?.length || 0} clientes cadastrados
           </p>
         </div>
-        <Button onClick={openNew} className="gap-2">
+        <Button onClick={openNew} className="gap-2 shrink-0">
           <Plus className="h-4 w-4" />
           Novo Cliente
         </Button>
@@ -249,42 +249,42 @@ const Clientes = () => {
                   key={cliente.id}
                   className="p-4 rounded-lg bg-muted/30 border border-border/50 hover:border-primary/50 transition-colors"
                 >
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-3 flex-wrap">
                     <div
-                      className="space-y-2 flex-1 cursor-pointer"
+                      className="space-y-2 flex-1 min-w-0 cursor-pointer"
                       onClick={() => setSelectedCliente(cliente)}
                     >
-                      <div className="flex items-center gap-2">
-                        <h4 className="font-medium">{cliente.nome || "Sem nome"}</h4>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <h4 className="font-medium break-words">{cliente.nome || "Sem nome"}</h4>
                         {cliente.status && (
                           <Badge variant={cliente.status === "ativo" ? "default" : "secondary"}>
                             {cliente.status}
                           </Badge>
                         )}
                       </div>
-                      <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
+                      <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                         {cliente.whatsapp && (
                           <span className="flex items-center gap-1">
-                            <Phone className="h-3 w-3" />
+                            <Phone className="h-3 w-3 shrink-0" />
                             {cliente.whatsapp}
                           </span>
                         )}
                         {cliente.bairro && (
                           <span className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3" />
+                            <MapPin className="h-3 w-3 shrink-0" />
                             {cliente.bairro}, {cliente.cidade}
                           </span>
                         )}
                         {cliente.aniversario && (
                           <span className="flex items-center gap-1">
-                            <Calendar className="h-3 w-3" />
+                            <Calendar className="h-3 w-3 shrink-0" />
                             {cliente.aniversario}
                           </span>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-3 shrink-0">
                       <div className="text-right mr-2">
                         <div className="text-sm text-muted-foreground">Compras</div>
                         <div className="font-medium neon-text-cyan">{cliente.compras || 0}</div>

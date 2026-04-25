@@ -428,17 +428,17 @@ const Campanhas = () => {
       {/* Recuperação de Clientes */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
+                <Users className="h-5 w-5 text-primary shrink-0" />
                 Recuperação de Clientes
               </CardTitle>
               <CardDescription>
                 Reative clientes inativos com ofertas especiais baseadas no período sem compras
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <Badge
                 variant={recuperacaoForm.status === "ativo" ? "default" : "secondary"}
                 className={
@@ -569,17 +569,17 @@ const Campanhas = () => {
       {/* Aniversariantes */}
       <Card className="glass-card neon-border">
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
+          <div className="flex items-center justify-between flex-wrap gap-3">
+            <div className="min-w-0">
               <CardTitle className="flex items-center gap-2">
-                <Gift className="h-5 w-5 text-secondary" />
+                <Gift className="h-5 w-5 text-secondary shrink-0" />
                 Aniversariantes
               </CardTitle>
               <CardDescription>
                 Envie até 3 mensagens automáticas para clientes aniversariantes
               </CardDescription>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 shrink-0">
               <Badge
                 variant={aniversarioForm.status === "ativo" ? "default" : "secondary"}
                 className={
