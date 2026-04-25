@@ -33,7 +33,11 @@ const Configuracoes = () => {
   const [novaSaudacao, setNovaSaudacao] = useState("");
   const [novoHorarioExtra, setNovoHorarioExtra] = useState({ horario: "", detalhes: "" });
   const [novoNumeroEspecial, setNovoNumeroEspecial] = useState({ nome: "", telefone: "" });
-
+  const [webhooksForm, setWebhooksForm] = useState({
+    webhook_promocoes: "",
+    webhook_recuperacao: "",
+    webhook_aniversariantes: "",
+  });
   // Queries
   const { data: config, isLoading: loadingConfig } = useQuery({
     queryKey: ["configuracoes_goodzap"],
