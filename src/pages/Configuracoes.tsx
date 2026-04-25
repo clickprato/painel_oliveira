@@ -763,6 +763,69 @@ const Configuracoes = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Webhooks de Campanhas - apenas super-admin */}
+        {isSuperAdmin && (
+          <Card className="glass-card neon-border">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Webhook className="h-5 w-5 text-primary" />
+                Webhooks de Campanhas
+              </CardTitle>
+              <CardDescription>
+                URLs disparadas automaticamente pelo cron quando uma campanha agendada
+                atinge o horário programado. Cada webhook recebe um POST JSON com todos
+                os dados da campanha.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>Webhook Campanhas (Promoções Ativas)</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/promocoes"
+                  value={webhooksForm.webhook_promocoes}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_promocoes: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Webhook Recuperação (Recuperação de Clientes)</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/recuperacao"
+                  value={webhooksForm.webhook_recuperacao}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_recuperacao: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Webhook Aniversariantes</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/aniversariantes"
+                  value={webhooksForm.webhook_aniversariantes}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_aniversariantes: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <Button
+                onClick={() => webhooksMutation.mutate(webhooksForm)}
+                disabled={webhooksMutation.isPending}
+                className="w-full neon-glow-magenta"
+              >
+                <Save className="h-4 w-4 mr-2" />
+                {webhooksMutation.isPending ? "Salvando..." : "Salvar Webhooks"}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
