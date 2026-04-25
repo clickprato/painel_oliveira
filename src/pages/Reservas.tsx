@@ -125,17 +125,17 @@ export default function Reservas() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between flex-wrap gap-4">
+        <div className="min-w-0">
           <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
-            <CalendarDays className="h-6 w-6 text-primary" />
+            <CalendarDays className="h-6 w-6 text-primary shrink-0" />
             Reservas
           </h1>
           <p className="text-muted-foreground text-sm mt-1">
             Gerencie as reservas dos clientes
           </p>
         </div>
-        <Button onClick={openNew} className="gap-2">
+        <Button onClick={openNew} className="gap-2 shrink-0">
           <Plus className="h-4 w-4" /> Nova Reserva
         </Button>
       </div>
@@ -144,7 +144,7 @@ export default function Reservas() {
         <CardHeader>
           <CardTitle className="text-lg">Lista de Reservas</CardTitle>
         </CardHeader>
-        <CardContent>
+        <CardContent className="overflow-x-auto">
           {isLoading ? (
             <p className="text-muted-foreground text-center py-8">Carregando...</p>
           ) : reservas.length === 0 ? (
