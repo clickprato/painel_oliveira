@@ -31,7 +31,7 @@ export function Layout({ children }: LayoutProps) {
         
         <AppSidebar />
         
-        <div className="flex-1 flex flex-col relative z-10">
+        <div className="flex-1 flex flex-col relative z-10 min-w-0">
           {/* Header */}
           <header className="h-16 border-b border-border/50 backdrop-blur-xl bg-background/80 flex items-center justify-between px-4 sm:px-6">
             <div className="flex items-center gap-3">
@@ -55,7 +55,7 @@ export function Layout({ children }: LayoutProps) {
           </header>
 
           {/* Main content */}
-          <main className="flex-1 overflow-auto p-4 sm:p-6">
+          <main className="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 min-w-0">
             {children}
           </main>
         </div>
