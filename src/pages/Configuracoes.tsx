@@ -4,11 +4,12 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Settings, Clock, MapPin, Save, Zap, Gift, MessageSquare, Phone, Calendar, Star, Plus, Trash2 } from "lucide-react";
+import { Settings, Clock, MapPin, Save, Zap, Gift, MessageSquare, Phone, Calendar, Star, Plus, Trash2, Webhook } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useState, useEffect } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useUserRole } from "@/hooks/useUserRole";
 
 const Configuracoes = () => {
   const queryClient = useQueryClient();
