@@ -97,7 +97,20 @@ const Configuracoes = () => {
     },
   });
 
-  // Effects
+  const { data: webhooks } = useQuery({
+    queryKey: ["webhooks_campanhas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("webhooks_campanhas")
+        .select("*")
+        .eq("id", 1)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+    enabled: isSuperAdmin,
+  });
+
   useEffect(() => {
     if (config) {
       setFormData({
