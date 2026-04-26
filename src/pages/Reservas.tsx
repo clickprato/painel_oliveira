@@ -7,12 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
-import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, CalendarDays } from "lucide-react";
+import { Plus, Pencil, Trash2, CalendarDays, Printer } from "lucide-react";
 
 type Reserva = {
   id: number;
@@ -52,6 +49,27 @@ export default function Reservas() {
     },
   });
 
+  const dispararWebhookReserva = async (reserva: Record<string, unknown>) => {
+    try {
+      const { data: webhooks } = await supabase
+        .from("webhooks_campanhas")
+        .select("webhook_reservas")
+        .eq("id", 1)
+        .maybeSingle();
+
+      const url = (webhooks as { webhook_reservas?: string } | null)?.webhook_reservas;
+      if (!url) return;
+
+      await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tipo: "reserva", ...reserva }),
+      });
+    } catch (err) {
+      console.error("Erro ao disparar webhook de reserva:", err);
+    }
+  };
+
   const upsert = useMutation({
     mutationFn: async () => {
       const payload = {
@@ -69,14 +87,23 @@ export default function Reservas() {
           .update(payload)
           .eq("id", editing.id);
         if (error) throw error;
+        return { isNew: false, data: { id: editing.id, ...payload } };
       } else {
-        const { error } = await supabase.from("reservas").insert(payload);
+        const { data, error } = await supabase
+          .from("reservas")
+          .insert(payload)
+          .select()
+          .single();
         if (error) throw error;
+        return { isNew: true, data };
       }
     },
-    onSuccess: () => {
+    onSuccess: async (result) => {
       queryClient.invalidateQueries({ queryKey: ["reservas"] });
       toast.success(editing ? "Reserva atualizada!" : "Reserva criada!");
+      if (result.isNew && result.data) {
+        await dispararWebhookReserva(result.data as Record<string, unknown>);
+      }
       closeDialog();
     },
     onError: () => toast.error("Erro ao salvar reserva"),
@@ -123,6 +150,51 @@ export default function Reservas() {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
   };
 
+  const imprimirReserva = (r: Reserva) => {
+    const w = window.open("", "_blank", "width=600,height=700");
+    if (!w) {
+      toast.error("Permita popups para imprimir");
+      return;
+    }
+    const html = `
+      <!doctype html>
+      <html lang="pt-BR">
+        <head>
+          <meta charset="utf-8" />
+          <title>Reserva #${r.id}</title>
+          <style>
+            * { box-sizing: border-box; }
+            body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; padding: 32px; color: #111; }
+            h1 { margin: 0 0 4px; font-size: 22px; }
+            .sub { color: #666; font-size: 13px; margin-bottom: 24px; }
+            .row { display: flex; gap: 24px; margin: 8px 0; font-size: 15px; }
+            .field { margin: 10px 0; font-size: 15px; }
+            .label { font-weight: 600; }
+            .obs { margin-top: 18px; padding: 12px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; white-space: pre-wrap; }
+            hr { border: none; border-top: 1px solid #eee; margin: 20px 0; }
+          </style>
+        </head>
+        <body>
+          <h1>Reserva</h1>
+          <div class="sub">#${r.id} • Criada em ${new Date(r.created_at).toLocaleString("pt-BR")}</div>
+          <hr />
+          <div class="field"><span class="label">Nome:</span> ${r.nome ?? "-"}</div>
+          <div class="field"><span class="label">Whatsapp:</span> ${r.whatsapp}</div>
+          <div class="row">
+            <div><span class="label">Data:</span> ${r.data_reserva ?? "-"}</div>
+            <div><span class="label">Horário:</span> ${r.horario_reserva ?? "-"}</div>
+          </div>
+          <div class="field"><span class="label">Número de Pessoas:</span> ${r.qtde_pessoas ?? "-"}</div>
+          <div class="field"><span class="label">Observações:</span></div>
+          <div class="obs">${r.observacoes ?? "-"}</div>
+          <script>window.onload = () => { window.print(); };</script>
+        </body>
+      </html>
+    `;
+    w.document.write(html);
+    w.document.close();
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-4">
@@ -140,52 +212,74 @@ export default function Reservas() {
         </Button>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Lista de Reservas</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto">
-          {isLoading ? (
+      {isLoading ? (
+        <Card>
+          <CardContent>
             <p className="text-muted-foreground text-center py-8">Carregando...</p>
-          ) : reservas.length === 0 ? (
+          </CardContent>
+        </Card>
+      ) : reservas.length === 0 ? (
+        <Card>
+          <CardContent>
             <p className="text-muted-foreground text-center py-8">Nenhuma reserva encontrada</p>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nome</TableHead>
-                  <TableHead>WhatsApp</TableHead>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Horário</TableHead>
-                  <TableHead>Pessoas</TableHead>
-                  <TableHead>Observações</TableHead>
-                  <TableHead className="text-right">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {reservas.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="font-medium">{r.nome ?? "-"}</TableCell>
-                    <TableCell>{r.whatsapp}</TableCell>
-                    <TableCell>{r.data_reserva ?? "-"}</TableCell>
-                    <TableCell>{r.horario_reserva ?? "-"}</TableCell>
-                    <TableCell>{r.qtde_pessoas ?? "-"}</TableCell>
-                    <TableCell className="max-w-[200px] truncate">{r.observacoes ?? "-"}</TableCell>
-                    <TableCell className="text-right space-x-2">
-                      <Button size="icon" variant="ghost" onClick={() => openEdit(r)}>
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button size="icon" variant="ghost" onClick={() => remove.mutate(r.id)}>
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {reservas.map((r) => (
+            <Card key={r.id} className="glass-card neon-border">
+              <CardHeader className="pb-3">
+                <div className="flex items-start justify-between gap-2 flex-wrap">
+                  <CardTitle className="text-base break-words min-w-0">
+                    {r.nome ?? "Sem nome"}
+                  </CardTitle>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <Button size="icon" variant="ghost" onClick={() => imprimirReserva(r)} title="Imprimir">
+                      <Printer className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={() => openEdit(r)} title="Editar">
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button size="icon" variant="ghost" onClick={() => remove.mutate(r.id)} title="Excluir">
+                      <Trash2 className="h-4 w-4 text-destructive" />
+                    </Button>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm">
+                <div>
+                  <span className="font-semibold text-foreground">Nome:</span>{" "}
+                  <span className="text-muted-foreground break-words">{r.nome ?? "-"}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-foreground">Whatsapp:</span>{" "}
+                  <span className="text-muted-foreground break-all">{r.whatsapp}</span>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1">
+                  <div>
+                    <span className="font-semibold text-foreground">Data:</span>{" "}
+                    <span className="text-muted-foreground">{r.data_reserva ?? "-"}</span>
+                  </div>
+                  <div>
+                    <span className="font-semibold text-foreground">Horário:</span>{" "}
+                    <span className="text-muted-foreground">{r.horario_reserva ?? "-"}</span>
+                  </div>
+                </div>
+                <div>
+                  <span className="font-semibold text-foreground">Número de Pessoas:</span>{" "}
+                  <span className="text-muted-foreground">{r.qtde_pessoas ?? "-"}</span>
+                </div>
+                <div>
+                  <span className="font-semibold text-foreground">Observações:</span>{" "}
+                  <span className="text-muted-foreground whitespace-pre-wrap break-words">
+                    {r.observacoes ?? "-"}
+                  </span>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
