@@ -675,6 +675,19 @@ const Campanhas = () => {
                 placeholder="Ex: Feliz aniversário, {nome}! 🎂 Temos um presente especial para você..."
                 className="bg-muted/50 min-h-[80px]"
               />
+              <CampaignImageUpload
+                label="Imagem da Mensagem 1"
+                fileName="imagem_aniversario_1"
+                url={aniversarioForm.imagem_1_url}
+                ativa={aniversarioForm.imagem_1_ativa}
+                onChange={({ url, ativa }) =>
+                  setAniversarioForm((prev) => ({
+                    ...prev,
+                    imagem_1_url: url,
+                    imagem_1_ativa: ativa,
+                  }))
+                }
+              />
             </div>
 
             {aniversarioForm.quant_msg >= 2 && (
@@ -692,6 +705,19 @@ const Campanhas = () => {
                   }
                   placeholder="Ex: Oi {nome}! Não deixe seu presente de aniversário passar..."
                   className="bg-muted/50 min-h-[80px]"
+                />
+                <CampaignImageUpload
+                  label="Imagem da Mensagem 2"
+                  fileName="imagem_aniversario_2"
+                  url={aniversarioForm.imagem_2_url}
+                  ativa={aniversarioForm.imagem_2_ativa}
+                  onChange={({ url, ativa }) =>
+                    setAniversarioForm((prev) => ({
+                      ...prev,
+                      imagem_2_url: url,
+                      imagem_2_ativa: ativa,
+                    }))
+                  }
                 />
               </div>
             )}
@@ -711,6 +737,19 @@ const Campanhas = () => {
                   }
                   placeholder="Ex: Última chance, {nome}! Seu desconto de aniversário expira hoje..."
                   className="bg-muted/50 min-h-[80px]"
+                />
+                <CampaignImageUpload
+                  label="Imagem da Mensagem 3"
+                  fileName="imagem_aniversario_3"
+                  url={aniversarioForm.imagem_3_url}
+                  ativa={aniversarioForm.imagem_3_ativa}
+                  onChange={({ url, ativa }) =>
+                    setAniversarioForm((prev) => ({
+                      ...prev,
+                      imagem_3_url: url,
+                      imagem_3_ativa: ativa,
+                    }))
+                  }
                 />
               </div>
             )}
