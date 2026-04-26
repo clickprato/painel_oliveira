@@ -352,67 +352,67 @@ const Campanhas = () => {
               {promocoes.map((promo: any) => (
                 <div
                   key={promo.id}
-                  className="flex items-center justify-between gap-4 flex-wrap p-4 rounded-lg bg-muted/30 border border-border/50"
+                  className="p-4 rounded-lg bg-muted/30 border border-border/50 space-y-3"
                 >
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium">{promo.promocao}</h4>
-                    {promo.regras && (
-                      <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
-                        {promo.regras}
-                      </p>
-                    )}
-                    {promo.agendamento_ativo && (
-                      <div className="flex items-center gap-2 mt-2">
-                        <Badge
-                          variant="secondary"
-                          className="bg-primary/15 border-primary/40 text-xs"
-                        >
-                          📅 Agendada
-                        </Badge>
-                        {promo.next_run_at && (
-                          <span className="text-xs text-muted-foreground">
-                            próx:{" "}
-                            {new Date(promo.next_run_at).toLocaleString("pt-BR", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </span>
-                        )}
-                      </div>
-                    )}
+                  <div className="flex items-center justify-between gap-3 flex-wrap">
+                    <h4 className="font-medium flex-1 min-w-0 break-words">{promo.promocao}</h4>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Switch
+                        checked={promo.ativa || false}
+                        onCheckedChange={(checked) =>
+                          togglePromoMutation.mutate({ id: promo.id, ativa: checked })
+                        }
+                      />
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => {
+                          setEditingPromo({
+                            id: promo.id,
+                            promocao: promo.promocao || "",
+                            regras: promo.regras || "",
+                            agenda: fromRow(promo),
+                          });
+                          setPromoDialogOpen(true);
+                        }}
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => setPromoToDelete(promo.id)}
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <Switch
-                      checked={promo.ativa || false}
-                      onCheckedChange={(checked) =>
-                        togglePromoMutation.mutate({ id: promo.id, ativa: checked })
-                      }
-                    />
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => {
-                        setEditingPromo({
-                          id: promo.id,
-                          promocao: promo.promocao || "",
-                          regras: promo.regras || "",
-                          agenda: fromRow(promo),
-                        });
-                        setPromoDialogOpen(true);
-                      }}
-                    >
-                      <Pencil className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      onClick={() => setPromoToDelete(promo.id)}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
+                  {promo.regras && (
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
+                      {promo.regras}
+                    </p>
+                  )}
+                  {promo.agendamento_ativo && (
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge
+                        variant="secondary"
+                        className="bg-primary/15 border-primary/40 text-xs"
+                      >
+                        📅 Agendada
+                      </Badge>
+                      {promo.next_run_at && (
+                        <span className="text-xs text-muted-foreground">
+                          próx:{" "}
+                          {new Date(promo.next_run_at).toLocaleString("pt-BR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
