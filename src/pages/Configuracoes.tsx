@@ -37,6 +37,7 @@ const Configuracoes = () => {
     webhook_promocoes: "",
     webhook_recuperacao: "",
     webhook_aniversariantes: "",
+    webhook_reservas: "",
   });
   // Queries
   const { data: config, isLoading: loadingConfig } = useQuery({
@@ -129,6 +130,7 @@ const Configuracoes = () => {
         webhook_promocoes: webhooks.webhook_promocoes ?? "",
         webhook_recuperacao: webhooks.webhook_recuperacao ?? "",
         webhook_aniversariantes: webhooks.webhook_aniversariantes ?? "",
+        webhook_reservas: (webhooks as any).webhook_reservas ?? "",
       });
     }
   }, [webhooks]);
@@ -811,6 +813,18 @@ const Configuracoes = () => {
                   value={webhooksForm.webhook_aniversariantes}
                   onChange={(e) =>
                     setWebhooksForm((p) => ({ ...p, webhook_aniversariantes: e.target.value }))
+                  }
+                  className="bg-muted/50"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label>Webhook Reservas</Label>
+                <Input
+                  type="url"
+                  placeholder="https://n8n.exemplo.com/webhook/reservas"
+                  value={webhooksForm.webhook_reservas}
+                  onChange={(e) =>
+                    setWebhooksForm((p) => ({ ...p, webhook_reservas: e.target.value }))
                   }
                   className="bg-muted/50"
                 />
