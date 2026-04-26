@@ -67,6 +67,12 @@ const Campanhas = () => {
     mensagem_3: "",
     quant_msg: 1,
     status: "inativo",
+    imagem_1_url: null as string | null,
+    imagem_1_ativa: false,
+    imagem_2_url: null as string | null,
+    imagem_2_ativa: false,
+    imagem_3_url: null as string | null,
+    imagem_3_ativa: false,
   });
   const [aniversarioAgenda, setAniversarioAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
@@ -79,6 +85,8 @@ const Campanhas = () => {
     data_final: "",
     status: "inativo",
     ativa_promocao: "nao",
+    imagem_url: null as string | null,
+    imagem_ativa: false,
   });
   const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
