@@ -760,6 +760,20 @@ const Campanhas = () => {
             </div>
 
             {editingPromo && (
+              <CampaignImageUpload
+                label="Imagem da Promoção"
+                fileName="imagem_promocao_ativa"
+                url={editingPromo.imagem_url}
+                ativa={editingPromo.imagem_ativa}
+                onChange={({ url, ativa }) =>
+                  setEditingPromo((prev) =>
+                    prev ? { ...prev, imagem_url: url, imagem_ativa: ativa } : prev,
+                  )
+                }
+              />
+            )}
+
+            {editingPromo && (
               <AgendamentoCard
                 value={editingPromo.agenda}
                 onChange={(next) =>
