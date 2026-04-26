@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { AgendamentoCard, AgendamentoState, emptyAgendamento } from "@/components/AgendamentoCard";
+import { CampaignImageUpload } from "@/components/CampaignImageUpload";
 
 // Helpers para mapear linha do banco -> AgendamentoState
 const fromRow = (row: any): AgendamentoState => ({
