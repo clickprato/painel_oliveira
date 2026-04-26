@@ -29,6 +29,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { AgendamentoCard, AgendamentoState, emptyAgendamento } from "@/components/AgendamentoCard";
+import { CampaignImageUpload } from "@/components/CampaignImageUpload";
 
 // Helpers para mapear linha do banco -> AgendamentoState
 const fromRow = (row: any): AgendamentoState => ({
@@ -66,6 +67,12 @@ const Campanhas = () => {
     mensagem_3: "",
     quant_msg: 1,
     status: "inativo",
+    imagem_1_url: null as string | null,
+    imagem_1_ativa: false,
+    imagem_2_url: null as string | null,
+    imagem_2_ativa: false,
+    imagem_3_url: null as string | null,
+    imagem_3_ativa: false,
   });
   const [aniversarioAgenda, setAniversarioAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
@@ -78,6 +85,8 @@ const Campanhas = () => {
     data_final: "",
     status: "inativo",
     ativa_promocao: "nao",
+    imagem_url: null as string | null,
+    imagem_ativa: false,
   });
   const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
@@ -89,6 +98,8 @@ const Campanhas = () => {
         promocao: string;
         regras: string;
         agenda: AgendamentoState;
+        imagem_url: string | null;
+        imagem_ativa: boolean;
       }
     | null
   >(null);
@@ -141,6 +152,12 @@ const Campanhas = () => {
         mensagem_3: aniversario.mensagem_3 || "",
         quant_msg: aniversario.quant_msg || 1,
         status: aniversario.status || "inativo",
+        imagem_1_url: (aniversario as any).imagem_1_url ?? null,
+        imagem_1_ativa: !!(aniversario as any).imagem_1_ativa,
+        imagem_2_url: (aniversario as any).imagem_2_url ?? null,
+        imagem_2_ativa: !!(aniversario as any).imagem_2_ativa,
+        imagem_3_url: (aniversario as any).imagem_3_url ?? null,
+        imagem_3_ativa: !!(aniversario as any).imagem_3_ativa,
       });
       setAniversarioAgenda(fromRow(aniversario));
     }
@@ -160,6 +177,8 @@ const Campanhas = () => {
           : "",
         status: recuperacao.status || "inativo",
         ativa_promocao: recuperacao.ativa_promocao || "nao",
+        imagem_url: (recuperacao as any).imagem_url ?? null,
+        imagem_ativa: !!(recuperacao as any).imagem_ativa,
       });
       setRecuperacaoAgenda(fromRow(recuperacao));
     }
@@ -185,10 +204,14 @@ const Campanhas = () => {
       promocao: string;
       regras: string;
       agenda: AgendamentoState;
+      imagem_url: string | null;
+      imagem_ativa: boolean;
     }) => {
       const payload = {
         promocao: data.promocao,
         regras: data.regras,
+        imagem_url: data.imagem_url,
+        imagem_ativa: data.imagem_ativa,
         ...toPayload(data.agenda),
       };
       if (data.id) {
@@ -312,7 +335,7 @@ const Campanhas = () => {
         <Button
           className="neon-glow-green shrink-0"
           onClick={() => {
-            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
+            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
             setPromoDialogOpen(true);
           }}
         >
@@ -337,7 +360,7 @@ const Campanhas = () => {
               variant="outline"
               className="shrink-0"
               onClick={() => {
-                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
+                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
                 setPromoDialogOpen(true);
               }}
             >
@@ -372,6 +395,8 @@ const Campanhas = () => {
                             promocao: promo.promocao || "",
                             regras: promo.regras || "",
                             agenda: fromRow(promo),
+                            imagem_url: promo.imagem_url ?? null,
+                            imagem_ativa: !!promo.imagem_ativa,
                           });
                           setPromoDialogOpen(true);
                         }}
@@ -547,6 +572,20 @@ const Campanhas = () => {
             )}
           </div>
 
+          <CampaignImageUpload
+            label="Imagem de Recuperação"
+            fileName="imagem_recuperacao_clientes"
+            url={recuperacaoForm.imagem_url}
+            ativa={recuperacaoForm.imagem_ativa}
+            onChange={({ url, ativa }) =>
+              setRecuperacaoForm((prev) => ({
+                ...prev,
+                imagem_url: url,
+                imagem_ativa: ativa,
+              }))
+            }
+          />
+
           <AgendamentoCard
             value={recuperacaoAgenda}
             onChange={setRecuperacaoAgenda}
@@ -636,6 +675,19 @@ const Campanhas = () => {
                 placeholder="Ex: Feliz aniversário, {nome}! 🎂 Temos um presente especial para você..."
                 className="bg-muted/50 min-h-[80px]"
               />
+              <CampaignImageUpload
+                label="Imagem da Mensagem 1"
+                fileName="imagem_aniversario_1"
+                url={aniversarioForm.imagem_1_url}
+                ativa={aniversarioForm.imagem_1_ativa}
+                onChange={({ url, ativa }) =>
+                  setAniversarioForm((prev) => ({
+                    ...prev,
+                    imagem_1_url: url,
+                    imagem_1_ativa: ativa,
+                  }))
+                }
+              />
             </div>
 
             {aniversarioForm.quant_msg >= 2 && (
@@ -653,6 +705,19 @@ const Campanhas = () => {
                   }
                   placeholder="Ex: Oi {nome}! Não deixe seu presente de aniversário passar..."
                   className="bg-muted/50 min-h-[80px]"
+                />
+                <CampaignImageUpload
+                  label="Imagem da Mensagem 2"
+                  fileName="imagem_aniversario_2"
+                  url={aniversarioForm.imagem_2_url}
+                  ativa={aniversarioForm.imagem_2_ativa}
+                  onChange={({ url, ativa }) =>
+                    setAniversarioForm((prev) => ({
+                      ...prev,
+                      imagem_2_url: url,
+                      imagem_2_ativa: ativa,
+                    }))
+                  }
                 />
               </div>
             )}
@@ -672,6 +737,19 @@ const Campanhas = () => {
                   }
                   placeholder="Ex: Última chance, {nome}! Seu desconto de aniversário expira hoje..."
                   className="bg-muted/50 min-h-[80px]"
+                />
+                <CampaignImageUpload
+                  label="Imagem da Mensagem 3"
+                  fileName="imagem_aniversario_3"
+                  url={aniversarioForm.imagem_3_url}
+                  ativa={aniversarioForm.imagem_3_ativa}
+                  onChange={({ url, ativa }) =>
+                    setAniversarioForm((prev) => ({
+                      ...prev,
+                      imagem_3_url: url,
+                      imagem_3_ativa: ativa,
+                    }))
+                  }
                 />
               </div>
             )}
@@ -733,6 +811,20 @@ const Campanhas = () => {
                 className="min-h-[100px]"
               />
             </div>
+
+            {editingPromo && (
+              <CampaignImageUpload
+                label="Imagem da Promoção"
+                fileName="imagem_promocao_ativa"
+                url={editingPromo.imagem_url}
+                ativa={editingPromo.imagem_ativa}
+                onChange={({ url, ativa }) =>
+                  setEditingPromo((prev) =>
+                    prev ? { ...prev, imagem_url: url, imagem_ativa: ativa } : prev,
+                  )
+                }
+              />
+            )}
 
             {editingPromo && (
               <AgendamentoCard

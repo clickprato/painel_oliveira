@@ -518,6 +518,12 @@ export type Database = {
           created_at: string
           enviado: string | null
           id: number
+          imagem_1_ativa: boolean
+          imagem_1_url: string | null
+          imagem_2_ativa: boolean
+          imagem_2_url: string | null
+          imagem_3_ativa: boolean
+          imagem_3_url: string | null
           mensagem_1: string | null
           mensagem_2: string | null
           mensagem_3: string | null
@@ -537,6 +543,12 @@ export type Database = {
           created_at?: string
           enviado?: string | null
           id?: number
+          imagem_1_ativa?: boolean
+          imagem_1_url?: string | null
+          imagem_2_ativa?: boolean
+          imagem_2_url?: string | null
+          imagem_3_ativa?: boolean
+          imagem_3_url?: string | null
           mensagem_1?: string | null
           mensagem_2?: string | null
           mensagem_3?: string | null
@@ -556,6 +568,12 @@ export type Database = {
           created_at?: string
           enviado?: string | null
           id?: number
+          imagem_1_ativa?: boolean
+          imagem_1_url?: string | null
+          imagem_2_ativa?: boolean
+          imagem_2_url?: string | null
+          imagem_3_ativa?: boolean
+          imagem_3_url?: string | null
           mensagem_1?: string | null
           mensagem_2?: string | null
           mensagem_3?: string | null
@@ -578,7 +596,9 @@ export type Database = {
           ativa: boolean | null
           created_at: string
           id: number
+          imagem_ativa: boolean
           imagem_promocao: string | null
+          imagem_url: string | null
           next_run_at: string | null
           promocao: string
           regras: string | null
@@ -595,7 +615,9 @@ export type Database = {
           ativa?: boolean | null
           created_at?: string
           id?: number
+          imagem_ativa?: boolean
           imagem_promocao?: string | null
+          imagem_url?: string | null
           next_run_at?: string | null
           promocao: string
           regras?: string | null
@@ -612,7 +634,9 @@ export type Database = {
           ativa?: boolean | null
           created_at?: string
           id?: number
+          imagem_ativa?: boolean
           imagem_promocao?: string | null
+          imagem_url?: string | null
           next_run_at?: string | null
           promocao?: string
           regras?: string | null
@@ -634,6 +658,8 @@ export type Database = {
           data_final: string | null
           data_inicio: string | null
           id: number
+          imagem_ativa: boolean
+          imagem_url: string | null
           mensagem: string | null
           next_run_at: string | null
           promocao: string | null
@@ -654,6 +680,8 @@ export type Database = {
           data_final?: string | null
           data_inicio?: string | null
           id?: number
+          imagem_ativa?: boolean
+          imagem_url?: string | null
           mensagem?: string | null
           next_run_at?: string | null
           promocao?: string | null
@@ -674,6 +702,8 @@ export type Database = {
           data_final?: string | null
           data_inicio?: string | null
           id?: number
+          imagem_ativa?: boolean
+          imagem_url?: string | null
           mensagem?: string | null
           next_run_at?: string | null
           promocao?: string | null
