@@ -395,6 +395,8 @@ const Campanhas = () => {
                             promocao: promo.promocao || "",
                             regras: promo.regras || "",
                             agenda: fromRow(promo),
+                            imagem_url: promo.imagem_url ?? null,
+                            imagem_ativa: !!promo.imagem_ativa,
                           });
                           setPromoDialogOpen(true);
                         }}
