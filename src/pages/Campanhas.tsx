@@ -98,6 +98,8 @@ const Campanhas = () => {
         promocao: string;
         regras: string;
         agenda: AgendamentoState;
+        imagem_url: string | null;
+        imagem_ativa: boolean;
       }
     | null
   >(null);
