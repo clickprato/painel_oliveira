@@ -807,6 +807,7 @@ export type Database = {
           webhook_aniversariantes: string | null
           webhook_promocoes: string | null
           webhook_recuperacao: string | null
+          webhook_reservas: string | null
         }
         Insert: {
           id?: number
@@ -814,6 +815,7 @@ export type Database = {
           webhook_aniversariantes?: string | null
           webhook_promocoes?: string | null
           webhook_recuperacao?: string | null
+          webhook_reservas?: string | null
         }
         Update: {
           id?: number
@@ -821,6 +823,7 @@ export type Database = {
           webhook_aniversariantes?: string | null
           webhook_promocoes?: string | null
           webhook_recuperacao?: string | null
+          webhook_reservas?: string | null
         }
         Relationships: []
       }
