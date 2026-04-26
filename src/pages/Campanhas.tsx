@@ -335,7 +335,7 @@ const Campanhas = () => {
         <Button
           className="neon-glow-green shrink-0"
           onClick={() => {
-            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento });
+            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
             setPromoDialogOpen(true);
           }}
         >
