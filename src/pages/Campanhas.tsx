@@ -572,6 +572,20 @@ const Campanhas = () => {
             )}
           </div>
 
+          <CampaignImageUpload
+            label="Imagem de Recuperação"
+            fileName="imagem_recuperacao_clientes"
+            url={recuperacaoForm.imagem_url}
+            ativa={recuperacaoForm.imagem_ativa}
+            onChange={({ url, ativa }) =>
+              setRecuperacaoForm((prev) => ({
+                ...prev,
+                imagem_url: url,
+                imagem_ativa: ativa,
+              }))
+            }
+          />
+
           <AgendamentoCard
             value={recuperacaoAgenda}
             onChange={setRecuperacaoAgenda}
