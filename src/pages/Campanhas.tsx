@@ -536,7 +536,20 @@ const Campanhas = () => {
           </div>
 
           <div className="space-y-2">
-            <Label>Mensagem de recuperação</Label>
+            <div className="flex items-center justify-between">
+              <Label>Mensagem de recuperação</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {recuperacaoForm.mensagem_ativa ? "Enviar" : "Não enviar"}
+                </span>
+                <Switch
+                  checked={recuperacaoForm.mensagem_ativa}
+                  onCheckedChange={(checked) =>
+                    setRecuperacaoForm((prev) => ({ ...prev, mensagem_ativa: checked }))
+                  }
+                />
+              </div>
+            </div>
             <EmojiTextarea
               value={recuperacaoForm.mensagem}
               onValueChange={(v) =>
