@@ -524,6 +524,9 @@ export type Database = {
           imagem_2_url: string | null
           imagem_3_ativa: boolean
           imagem_3_url: string | null
+          legenda_1: string | null
+          legenda_2: string | null
+          legenda_3: string | null
           mensagem_1: string | null
           mensagem_2: string | null
           mensagem_3: string | null
@@ -549,6 +552,9 @@ export type Database = {
           imagem_2_url?: string | null
           imagem_3_ativa?: boolean
           imagem_3_url?: string | null
+          legenda_1?: string | null
+          legenda_2?: string | null
+          legenda_3?: string | null
           mensagem_1?: string | null
           mensagem_2?: string | null
           mensagem_3?: string | null
@@ -574,6 +580,9 @@ export type Database = {
           imagem_2_url?: string | null
           imagem_3_ativa?: boolean
           imagem_3_url?: string | null
+          legenda_1?: string | null
+          legenda_2?: string | null
+          legenda_3?: string | null
           mensagem_1?: string | null
           mensagem_2?: string | null
           mensagem_3?: string | null
@@ -599,6 +608,7 @@ export type Database = {
           imagem_ativa: boolean
           imagem_promocao: string | null
           imagem_url: string | null
+          legenda: string | null
           next_run_at: string | null
           promocao: string
           regras: string | null
@@ -618,6 +628,7 @@ export type Database = {
           imagem_ativa?: boolean
           imagem_promocao?: string | null
           imagem_url?: string | null
+          legenda?: string | null
           next_run_at?: string | null
           promocao: string
           regras?: string | null
@@ -637,6 +648,7 @@ export type Database = {
           imagem_ativa?: boolean
           imagem_promocao?: string | null
           imagem_url?: string | null
+          legenda?: string | null
           next_run_at?: string | null
           promocao?: string
           regras?: string | null
@@ -660,6 +672,7 @@ export type Database = {
           id: number
           imagem_ativa: boolean
           imagem_url: string | null
+          legenda: string | null
           mensagem: string | null
           next_run_at: string | null
           promocao: string | null
@@ -682,6 +695,7 @@ export type Database = {
           id?: number
           imagem_ativa?: boolean
           imagem_url?: string | null
+          legenda?: string | null
           mensagem?: string | null
           next_run_at?: string | null
           promocao?: string | null
@@ -704,6 +718,7 @@ export type Database = {
           id?: number
           imagem_ativa?: boolean
           imagem_url?: string | null
+          legenda?: string | null
           mensagem?: string | null
           next_run_at?: string | null
           promocao?: string | null
