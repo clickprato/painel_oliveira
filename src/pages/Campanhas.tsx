@@ -617,7 +617,20 @@ const Campanhas = () => {
           />
 
           <div className="space-y-2">
-            <Label>Legenda</Label>
+            <div className="flex items-center justify-between">
+              <Label>Legenda</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {recuperacaoForm.legenda_ativa ? "Enviar" : "Não enviar"}
+                </span>
+                <Switch
+                  checked={recuperacaoForm.legenda_ativa}
+                  onCheckedChange={(checked) =>
+                    setRecuperacaoForm((prev) => ({ ...prev, legenda_ativa: checked }))
+                  }
+                />
+              </div>
+            </div>
             <EmojiTextarea
               value={recuperacaoForm.legenda}
               onValueChange={(v) =>
