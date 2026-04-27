@@ -30,6 +30,7 @@ import { toast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { AgendamentoCard, AgendamentoState, emptyAgendamento } from "@/components/AgendamentoCard";
 import { CampaignImageUpload } from "@/components/CampaignImageUpload";
+import { EmojiTextarea } from "@/components/EmojiTextarea";
 
 // Helpers para mapear linha do banco -> AgendamentoState
 const fromRow = (row: any): AgendamentoState => ({
