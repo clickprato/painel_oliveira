@@ -344,7 +344,7 @@ const Campanhas = () => {
         <Button
           className="neon-glow-green shrink-0"
           onClick={() => {
-            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
+            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false, legenda: "" });
             setPromoDialogOpen(true);
           }}
         >
@@ -369,7 +369,7 @@ const Campanhas = () => {
               variant="outline"
               className="shrink-0"
               onClick={() => {
-                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
+                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false, legenda: "" });
                 setPromoDialogOpen(true);
               }}
             >
