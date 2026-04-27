@@ -215,12 +215,14 @@ const Campanhas = () => {
       agenda: AgendamentoState;
       imagem_url: string | null;
       imagem_ativa: boolean;
+      legenda: string;
     }) => {
       const payload = {
         promocao: data.promocao,
         regras: data.regras,
         imagem_url: data.imagem_url,
         imagem_ativa: data.imagem_ativa,
+        legenda: data.legenda,
         ...toPayload(data.agenda),
       };
       if (data.id) {
