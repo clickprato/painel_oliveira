@@ -158,10 +158,13 @@ const Campanhas = () => {
         status: aniversario.status || "inativo",
         imagem_1_url: (aniversario as any).imagem_1_url ?? null,
         imagem_1_ativa: !!(aniversario as any).imagem_1_ativa,
+        legenda_1: (aniversario as any).legenda_1 ?? "",
         imagem_2_url: (aniversario as any).imagem_2_url ?? null,
         imagem_2_ativa: !!(aniversario as any).imagem_2_ativa,
+        legenda_2: (aniversario as any).legenda_2 ?? "",
         imagem_3_url: (aniversario as any).imagem_3_url ?? null,
         imagem_3_ativa: !!(aniversario as any).imagem_3_ativa,
+        legenda_3: (aniversario as any).legenda_3 ?? "",
       });
       setAniversarioAgenda(fromRow(aniversario));
     }
@@ -183,6 +186,7 @@ const Campanhas = () => {
         ativa_promocao: recuperacao.ativa_promocao || "nao",
         imagem_url: (recuperacao as any).imagem_url ?? null,
         imagem_ativa: !!(recuperacao as any).imagem_ativa,
+        legenda: (recuperacao as any).legenda ?? "",
       });
       setRecuperacaoAgenda(fromRow(recuperacao));
     }
