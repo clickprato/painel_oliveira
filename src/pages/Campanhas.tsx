@@ -859,10 +859,10 @@ const Campanhas = () => {
             </div>
             <div className="space-y-2">
               <Label>Regras da Promoção</Label>
-              <Textarea
+              <EmojiTextarea
                 value={editingPromo?.regras || ""}
-                onChange={(e) =>
-                  setEditingPromo((prev) => (prev ? { ...prev, regras: e.target.value } : prev))
+                onValueChange={(v) =>
+                  setEditingPromo((prev) => (prev ? { ...prev, regras: v } : prev))
                 }
                 placeholder="Ex: 20% de desconto em pizzas grandes às quartas-feiras. Não cumulativo."
                 className="min-h-[100px]"
@@ -884,11 +884,11 @@ const Campanhas = () => {
                 />
                 <div className="space-y-2">
                   <Label>Legenda</Label>
-                  <Textarea
+                  <EmojiTextarea
                     value={editingPromo.legenda}
-                    onChange={(e) =>
+                    onValueChange={(v) =>
                       setEditingPromo((prev) =>
-                        prev ? { ...prev, legenda: e.target.value } : prev,
+                        prev ? { ...prev, legenda: v } : prev,
                       )
                     }
                     placeholder="Texto que acompanha a imagem"
