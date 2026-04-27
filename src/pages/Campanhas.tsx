@@ -869,17 +869,32 @@ const Campanhas = () => {
             </div>
 
             {editingPromo && (
-              <CampaignImageUpload
-                label="Imagem da Promoção"
-                fileName="imagem_promocao_ativa"
-                url={editingPromo.imagem_url}
-                ativa={editingPromo.imagem_ativa}
-                onChange={({ url, ativa }) =>
-                  setEditingPromo((prev) =>
-                    prev ? { ...prev, imagem_url: url, imagem_ativa: ativa } : prev,
-                  )
-                }
-              />
+              <>
+                <CampaignImageUpload
+                  label="Imagem da Promoção"
+                  fileName="imagem_promocao_ativa"
+                  url={editingPromo.imagem_url}
+                  ativa={editingPromo.imagem_ativa}
+                  onChange={({ url, ativa }) =>
+                    setEditingPromo((prev) =>
+                      prev ? { ...prev, imagem_url: url, imagem_ativa: ativa } : prev,
+                    )
+                  }
+                />
+                <div className="space-y-2">
+                  <Label>Legenda</Label>
+                  <Textarea
+                    value={editingPromo.legenda}
+                    onChange={(e) =>
+                      setEditingPromo((prev) =>
+                        prev ? { ...prev, legenda: e.target.value } : prev,
+                      )
+                    }
+                    placeholder="Texto que acompanha a imagem"
+                    className="min-h-[60px]"
+                  />
+                </div>
+              </>
             )}
 
             {editingPromo && (
