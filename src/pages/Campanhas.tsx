@@ -104,6 +104,7 @@ const Campanhas = () => {
         agenda: AgendamentoState;
         imagem_url: string | null;
         imagem_ativa: boolean;
+        legenda: string;
       }
     | null
   >(null);
