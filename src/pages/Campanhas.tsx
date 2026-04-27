@@ -533,10 +533,10 @@ const Campanhas = () => {
 
           <div className="space-y-2">
             <Label>Mensagem de recuperação</Label>
-            <Textarea
+            <EmojiTextarea
               value={recuperacaoForm.mensagem}
-              onChange={(e) =>
-                setRecuperacaoForm((prev) => ({ ...prev, mensagem: e.target.value }))
+              onValueChange={(v) =>
+                setRecuperacaoForm((prev) => ({ ...prev, mensagem: v }))
               }
               placeholder="Ex: Oi {nome}! Sentimos sua falta! Que tal voltar a pedir? Temos uma oferta especial para você..."
               className="bg-muted/50 min-h-[100px]"
@@ -561,10 +561,10 @@ const Campanhas = () => {
               <div className="space-y-4">
                 <div className="space-y-2">
                   <Label>Descrição da promoção</Label>
-                  <Textarea
+                  <EmojiTextarea
                     value={recuperacaoForm.promocao}
-                    onChange={(e) =>
-                      setRecuperacaoForm((prev) => ({ ...prev, promocao: e.target.value }))
+                    onValueChange={(v) =>
+                      setRecuperacaoForm((prev) => ({ ...prev, promocao: v }))
                     }
                     placeholder="Ex: 15% de desconto na próxima compra usando o código VOLTEI15"
                     className="bg-muted/50 min-h-[80px]"
@@ -572,10 +572,10 @@ const Campanhas = () => {
                 </div>
                 <div className="space-y-2">
                   <Label>Regras da Promoção</Label>
-                  <Textarea
+                  <EmojiTextarea
                     value={recuperacaoForm.regras}
-                    onChange={(e) =>
-                      setRecuperacaoForm((prev) => ({ ...prev, regras: e.target.value }))
+                    onValueChange={(v) =>
+                      setRecuperacaoForm((prev) => ({ ...prev, regras: v }))
                     }
                     placeholder="Ex: Válido apenas para clientes sem compras nos últimos 60 dias. Não cumulativo com outras promoções."
                     className="bg-muted/50 min-h-[80px]"
@@ -601,10 +601,10 @@ const Campanhas = () => {
 
           <div className="space-y-2">
             <Label>Legenda</Label>
-            <Textarea
+            <EmojiTextarea
               value={recuperacaoForm.legenda}
-              onChange={(e) =>
-                setRecuperacaoForm((prev) => ({ ...prev, legenda: e.target.value }))
+              onValueChange={(v) =>
+                setRecuperacaoForm((prev) => ({ ...prev, legenda: v }))
               }
               placeholder="Texto que acompanha a imagem"
               className="bg-muted/50 min-h-[60px]"
@@ -691,10 +691,10 @@ const Campanhas = () => {
                   (7 dias antes do aniversário)
                 </span>
               </Label>
-              <Textarea
+              <EmojiTextarea
                 value={aniversarioForm.mensagem_1}
-                onChange={(e) =>
-                  setAniversarioForm((prev) => ({ ...prev, mensagem_1: e.target.value }))
+                onValueChange={(v) =>
+                  setAniversarioForm((prev) => ({ ...prev, mensagem_1: v }))
                 }
                 placeholder="Ex: Feliz aniversário, {nome}! 🎂 Temos um presente especial para você..."
                 className="bg-muted/50 min-h-[80px]"
@@ -714,10 +714,10 @@ const Campanhas = () => {
               />
               <div className="space-y-2">
                 <Label>Legenda</Label>
-                <Textarea
+                <EmojiTextarea
                   value={aniversarioForm.legenda_1}
-                  onChange={(e) =>
-                    setAniversarioForm((prev) => ({ ...prev, legenda_1: e.target.value }))
+                  onValueChange={(v) =>
+                    setAniversarioForm((prev) => ({ ...prev, legenda_1: v }))
                   }
                   placeholder="Texto que acompanha a imagem"
                   className="bg-muted/50 min-h-[60px]"
@@ -733,10 +733,10 @@ const Campanhas = () => {
                     (enviada 3 dias antes do aniversário)
                   </span>
                 </Label>
-                <Textarea
+                <EmojiTextarea
                   value={aniversarioForm.mensagem_2}
-                  onChange={(e) =>
-                    setAniversarioForm((prev) => ({ ...prev, mensagem_2: e.target.value }))
+                  onValueChange={(v) =>
+                    setAniversarioForm((prev) => ({ ...prev, mensagem_2: v }))
                   }
                   placeholder="Ex: Oi {nome}! Não deixe seu presente de aniversário passar..."
                   className="bg-muted/50 min-h-[80px]"
@@ -756,10 +756,10 @@ const Campanhas = () => {
                 />
                 <div className="space-y-2">
                   <Label>Legenda</Label>
-                  <Textarea
+                  <EmojiTextarea
                     value={aniversarioForm.legenda_2}
-                    onChange={(e) =>
-                      setAniversarioForm((prev) => ({ ...prev, legenda_2: e.target.value }))
+                    onValueChange={(v) =>
+                      setAniversarioForm((prev) => ({ ...prev, legenda_2: v }))
                     }
                     placeholder="Texto que acompanha a imagem"
                     className="bg-muted/50 min-h-[60px]"
@@ -776,10 +776,10 @@ const Campanhas = () => {
                     (enviada no dia do aniversário)
                   </span>
                 </Label>
-                <Textarea
+                <EmojiTextarea
                   value={aniversarioForm.mensagem_3}
-                  onChange={(e) =>
-                    setAniversarioForm((prev) => ({ ...prev, mensagem_3: e.target.value }))
+                  onValueChange={(v) =>
+                    setAniversarioForm((prev) => ({ ...prev, mensagem_3: v }))
                   }
                   placeholder="Ex: Última chance, {nome}! Seu desconto de aniversário expira hoje..."
                   className="bg-muted/50 min-h-[80px]"
@@ -799,10 +799,10 @@ const Campanhas = () => {
                 />
                 <div className="space-y-2">
                   <Label>Legenda</Label>
-                  <Textarea
+                  <EmojiTextarea
                     value={aniversarioForm.legenda_3}
-                    onChange={(e) =>
-                      setAniversarioForm((prev) => ({ ...prev, legenda_3: e.target.value }))
+                    onValueChange={(v) =>
+                      setAniversarioForm((prev) => ({ ...prev, legenda_3: v }))
                     }
                     placeholder="Texto que acompanha a imagem"
                     className="bg-muted/50 min-h-[60px]"
