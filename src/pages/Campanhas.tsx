@@ -90,6 +90,7 @@ const Campanhas = () => {
     ativa_promocao: "nao",
     imagem_url: null as string | null,
     imagem_ativa: false,
+    legenda: "",
   });
   const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
