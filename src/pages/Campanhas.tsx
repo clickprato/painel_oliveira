@@ -178,6 +178,7 @@ const Campanhas = () => {
     if (recuperacao) {
       setRecuperacaoForm({
         mensagem: recuperacao.mensagem || "",
+        mensagem_ativa: (recuperacao as any).mensagem_ativa ?? true,
         promocao: recuperacao.promocao || "",
         regras: (recuperacao as any).regras || "",
         data_inicio: recuperacao.data_inicio
@@ -191,6 +192,7 @@ const Campanhas = () => {
         imagem_url: (recuperacao as any).imagem_url ?? null,
         imagem_ativa: !!(recuperacao as any).imagem_ativa,
         legenda: (recuperacao as any).legenda ?? "",
+        legenda_ativa: (recuperacao as any).legenda_ativa ?? true,
       });
       setRecuperacaoAgenda(fromRow(recuperacao));
     }
