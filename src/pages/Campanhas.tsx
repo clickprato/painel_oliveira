@@ -83,6 +83,7 @@ const Campanhas = () => {
   // States for Recuperação de Clientes
   const [recuperacaoForm, setRecuperacaoForm] = useState({
     mensagem: "",
+    mensagem_ativa: true,
     promocao: "",
     regras: "",
     data_inicio: "",
@@ -92,6 +93,7 @@ const Campanhas = () => {
     imagem_url: null as string | null,
     imagem_ativa: false,
     legenda: "",
+    legenda_ativa: true,
   });
   const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
@@ -176,6 +178,7 @@ const Campanhas = () => {
     if (recuperacao) {
       setRecuperacaoForm({
         mensagem: recuperacao.mensagem || "",
+        mensagem_ativa: (recuperacao as any).mensagem_ativa ?? true,
         promocao: recuperacao.promocao || "",
         regras: (recuperacao as any).regras || "",
         data_inicio: recuperacao.data_inicio
@@ -189,6 +192,7 @@ const Campanhas = () => {
         imagem_url: (recuperacao as any).imagem_url ?? null,
         imagem_ativa: !!(recuperacao as any).imagem_ativa,
         legenda: (recuperacao as any).legenda ?? "",
+        legenda_ativa: (recuperacao as any).legenda_ativa ?? true,
       });
       setRecuperacaoAgenda(fromRow(recuperacao));
     }
@@ -532,7 +536,20 @@ const Campanhas = () => {
           </div>
 
           <div className="space-y-2">
-            <Label>Mensagem de recuperação</Label>
+            <div className="flex items-center justify-between">
+              <Label>Mensagem de recuperação</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {recuperacaoForm.mensagem_ativa ? "Enviar" : "Não enviar"}
+                </span>
+                <Switch
+                  checked={recuperacaoForm.mensagem_ativa}
+                  onCheckedChange={(checked) =>
+                    setRecuperacaoForm((prev) => ({ ...prev, mensagem_ativa: checked }))
+                  }
+                />
+              </div>
+            </div>
             <EmojiTextarea
               value={recuperacaoForm.mensagem}
               onValueChange={(v) =>
@@ -600,7 +617,20 @@ const Campanhas = () => {
           />
 
           <div className="space-y-2">
-            <Label>Legenda</Label>
+            <div className="flex items-center justify-between">
+              <Label>Legenda</Label>
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">
+                  {recuperacaoForm.legenda_ativa ? "Enviar" : "Não enviar"}
+                </span>
+                <Switch
+                  checked={recuperacaoForm.legenda_ativa}
+                  onCheckedChange={(checked) =>
+                    setRecuperacaoForm((prev) => ({ ...prev, legenda_ativa: checked }))
+                  }
+                />
+              </div>
+            </div>
             <EmojiTextarea
               value={recuperacaoForm.legenda}
               onValueChange={(v) =>
