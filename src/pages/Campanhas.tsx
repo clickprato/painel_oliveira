@@ -796,6 +796,17 @@ const Campanhas = () => {
                     }))
                   }
                 />
+                <div className="space-y-2">
+                  <Label>Legenda</Label>
+                  <Textarea
+                    value={aniversarioForm.legenda_3}
+                    onChange={(e) =>
+                      setAniversarioForm((prev) => ({ ...prev, legenda_3: e.target.value }))
+                    }
+                    placeholder="Texto que acompanha a imagem"
+                    className="bg-muted/50 min-h-[60px]"
+                  />
+                </div>
               </div>
             )}
           </div>
