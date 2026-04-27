@@ -69,10 +69,13 @@ const Campanhas = () => {
     status: "inativo",
     imagem_1_url: null as string | null,
     imagem_1_ativa: false,
+    legenda_1: "",
     imagem_2_url: null as string | null,
     imagem_2_ativa: false,
+    legenda_2: "",
     imagem_3_url: null as string | null,
     imagem_3_ativa: false,
+    legenda_3: "",
   });
   const [aniversarioAgenda, setAniversarioAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
