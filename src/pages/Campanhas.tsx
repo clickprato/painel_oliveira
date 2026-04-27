@@ -83,6 +83,7 @@ const Campanhas = () => {
   // States for Recuperação de Clientes
   const [recuperacaoForm, setRecuperacaoForm] = useState({
     mensagem: "",
+    mensagem_ativa: true,
     promocao: "",
     regras: "",
     data_inicio: "",
@@ -92,6 +93,7 @@ const Campanhas = () => {
     imagem_url: null as string | null,
     imagem_ativa: false,
     legenda: "",
+    legenda_ativa: true,
   });
   const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
