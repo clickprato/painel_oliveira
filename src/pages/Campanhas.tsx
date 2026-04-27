@@ -69,10 +69,13 @@ const Campanhas = () => {
     status: "inativo",
     imagem_1_url: null as string | null,
     imagem_1_ativa: false,
+    legenda_1: "",
     imagem_2_url: null as string | null,
     imagem_2_ativa: false,
+    legenda_2: "",
     imagem_3_url: null as string | null,
     imagem_3_ativa: false,
+    legenda_3: "",
   });
   const [aniversarioAgenda, setAniversarioAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
@@ -87,6 +90,7 @@ const Campanhas = () => {
     ativa_promocao: "nao",
     imagem_url: null as string | null,
     imagem_ativa: false,
+    legenda: "",
   });
   const [recuperacaoAgenda, setRecuperacaoAgenda] = useState<AgendamentoState>(emptyAgendamento);
 
@@ -100,6 +104,7 @@ const Campanhas = () => {
         agenda: AgendamentoState;
         imagem_url: string | null;
         imagem_ativa: boolean;
+        legenda: string;
       }
     | null
   >(null);
@@ -154,10 +159,13 @@ const Campanhas = () => {
         status: aniversario.status || "inativo",
         imagem_1_url: (aniversario as any).imagem_1_url ?? null,
         imagem_1_ativa: !!(aniversario as any).imagem_1_ativa,
+        legenda_1: (aniversario as any).legenda_1 ?? "",
         imagem_2_url: (aniversario as any).imagem_2_url ?? null,
         imagem_2_ativa: !!(aniversario as any).imagem_2_ativa,
+        legenda_2: (aniversario as any).legenda_2 ?? "",
         imagem_3_url: (aniversario as any).imagem_3_url ?? null,
         imagem_3_ativa: !!(aniversario as any).imagem_3_ativa,
+        legenda_3: (aniversario as any).legenda_3 ?? "",
       });
       setAniversarioAgenda(fromRow(aniversario));
     }
@@ -179,6 +187,7 @@ const Campanhas = () => {
         ativa_promocao: recuperacao.ativa_promocao || "nao",
         imagem_url: (recuperacao as any).imagem_url ?? null,
         imagem_ativa: !!(recuperacao as any).imagem_ativa,
+        legenda: (recuperacao as any).legenda ?? "",
       });
       setRecuperacaoAgenda(fromRow(recuperacao));
     }
@@ -206,12 +215,14 @@ const Campanhas = () => {
       agenda: AgendamentoState;
       imagem_url: string | null;
       imagem_ativa: boolean;
+      legenda: string;
     }) => {
       const payload = {
         promocao: data.promocao,
         regras: data.regras,
         imagem_url: data.imagem_url,
         imagem_ativa: data.imagem_ativa,
+        legenda: data.legenda,
         ...toPayload(data.agenda),
       };
       if (data.id) {
@@ -335,7 +346,7 @@ const Campanhas = () => {
         <Button
           className="neon-glow-green shrink-0"
           onClick={() => {
-            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
+            setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false, legenda: "" });
             setPromoDialogOpen(true);
           }}
         >
@@ -360,7 +371,7 @@ const Campanhas = () => {
               variant="outline"
               className="shrink-0"
               onClick={() => {
-                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false });
+                setEditingPromo({ promocao: "", regras: "", agenda: emptyAgendamento, imagem_url: null, imagem_ativa: false, legenda: "" });
                 setPromoDialogOpen(true);
               }}
             >
@@ -397,6 +408,7 @@ const Campanhas = () => {
                             agenda: fromRow(promo),
                             imagem_url: promo.imagem_url ?? null,
                             imagem_ativa: !!promo.imagem_ativa,
+                            legenda: promo.legenda ?? "",
                           });
                           setPromoDialogOpen(true);
                         }}
@@ -586,6 +598,17 @@ const Campanhas = () => {
             }
           />
 
+          <div className="space-y-2">
+            <Label>Legenda</Label>
+            <Textarea
+              value={recuperacaoForm.legenda}
+              onChange={(e) =>
+                setRecuperacaoForm((prev) => ({ ...prev, legenda: e.target.value }))
+              }
+              placeholder="Texto que acompanha a imagem"
+              className="bg-muted/50 min-h-[60px]"
+            />
+          </div>
           <AgendamentoCard
             value={recuperacaoAgenda}
             onChange={setRecuperacaoAgenda}
@@ -688,6 +711,17 @@ const Campanhas = () => {
                   }))
                 }
               />
+              <div className="space-y-2">
+                <Label>Legenda</Label>
+                <Textarea
+                  value={aniversarioForm.legenda_1}
+                  onChange={(e) =>
+                    setAniversarioForm((prev) => ({ ...prev, legenda_1: e.target.value }))
+                  }
+                  placeholder="Texto que acompanha a imagem"
+                  className="bg-muted/50 min-h-[60px]"
+                />
+              </div>
             </div>
 
             {aniversarioForm.quant_msg >= 2 && (
@@ -719,6 +753,17 @@ const Campanhas = () => {
                     }))
                   }
                 />
+                <div className="space-y-2">
+                  <Label>Legenda</Label>
+                  <Textarea
+                    value={aniversarioForm.legenda_2}
+                    onChange={(e) =>
+                      setAniversarioForm((prev) => ({ ...prev, legenda_2: e.target.value }))
+                    }
+                    placeholder="Texto que acompanha a imagem"
+                    className="bg-muted/50 min-h-[60px]"
+                  />
+                </div>
               </div>
             )}
 
@@ -751,6 +796,17 @@ const Campanhas = () => {
                     }))
                   }
                 />
+                <div className="space-y-2">
+                  <Label>Legenda</Label>
+                  <Textarea
+                    value={aniversarioForm.legenda_3}
+                    onChange={(e) =>
+                      setAniversarioForm((prev) => ({ ...prev, legenda_3: e.target.value }))
+                    }
+                    placeholder="Texto que acompanha a imagem"
+                    className="bg-muted/50 min-h-[60px]"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -813,17 +869,32 @@ const Campanhas = () => {
             </div>
 
             {editingPromo && (
-              <CampaignImageUpload
-                label="Imagem da Promoção"
-                fileName="imagem_promocao_ativa"
-                url={editingPromo.imagem_url}
-                ativa={editingPromo.imagem_ativa}
-                onChange={({ url, ativa }) =>
-                  setEditingPromo((prev) =>
-                    prev ? { ...prev, imagem_url: url, imagem_ativa: ativa } : prev,
-                  )
-                }
-              />
+              <>
+                <CampaignImageUpload
+                  label="Imagem da Promoção"
+                  fileName="imagem_promocao_ativa"
+                  url={editingPromo.imagem_url}
+                  ativa={editingPromo.imagem_ativa}
+                  onChange={({ url, ativa }) =>
+                    setEditingPromo((prev) =>
+                      prev ? { ...prev, imagem_url: url, imagem_ativa: ativa } : prev,
+                    )
+                  }
+                />
+                <div className="space-y-2">
+                  <Label>Legenda</Label>
+                  <Textarea
+                    value={editingPromo.legenda}
+                    onChange={(e) =>
+                      setEditingPromo((prev) =>
+                        prev ? { ...prev, legenda: e.target.value } : prev,
+                      )
+                    }
+                    placeholder="Texto que acompanha a imagem"
+                    className="min-h-[60px]"
+                  />
+                </div>
+              </>
             )}
 
             {editingPromo && (
