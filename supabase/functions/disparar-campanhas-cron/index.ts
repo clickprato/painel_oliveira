@@ -83,6 +83,8 @@ Deno.serve(async (req) => {
         id: d.id,
         disparado_em: new Date().toISOString(),
         agendado_para: d.next_run_at,
+        instancia: (webhooks as Record<string, string | null> | null)?.comunicacao_instancia ?? null,
+        apikey: (webhooks as Record<string, string | null> | null)?.comunicacao_apikey ?? null,
         campanha: d.dados,
       };
 
