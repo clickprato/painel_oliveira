@@ -38,6 +38,8 @@ const Configuracoes = () => {
     webhook_recuperacao: "",
     webhook_aniversariantes: "",
     webhook_reservas: "",
+    comunicacao_instancia: "",
+    comunicacao_apikey: "",
   });
   // Queries
   const { data: config, isLoading: loadingConfig } = useQuery({
