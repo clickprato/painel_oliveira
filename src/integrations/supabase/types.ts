@@ -853,6 +853,8 @@ export type Database = {
       }
       webhooks_campanhas: {
         Row: {
+          comunicacao_apikey: string | null
+          comunicacao_instancia: string | null
           id: number
           updated_at: string
           webhook_aniversariantes: string | null
@@ -861,6 +863,8 @@ export type Database = {
           webhook_reservas: string | null
         }
         Insert: {
+          comunicacao_apikey?: string | null
+          comunicacao_instancia?: string | null
           id?: number
           updated_at?: string
           webhook_aniversariantes?: string | null
@@ -869,6 +873,8 @@ export type Database = {
           webhook_reservas?: string | null
         }
         Update: {
+          comunicacao_apikey?: string | null
+          comunicacao_instancia?: string | null
           id?: number
           updated_at?: string
           webhook_aniversariantes?: string | null
