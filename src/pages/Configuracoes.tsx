@@ -38,6 +38,8 @@ const Configuracoes = () => {
     webhook_recuperacao: "",
     webhook_aniversariantes: "",
     webhook_reservas: "",
+    comunicacao_instancia: "",
+    comunicacao_apikey: "",
   });
   // Queries
   const { data: config, isLoading: loadingConfig } = useQuery({
@@ -131,6 +133,8 @@ const Configuracoes = () => {
         webhook_recuperacao: webhooks.webhook_recuperacao ?? "",
         webhook_aniversariantes: webhooks.webhook_aniversariantes ?? "",
         webhook_reservas: (webhooks as any).webhook_reservas ?? "",
+        comunicacao_instancia: (webhooks as any).comunicacao_instancia ?? "",
+        comunicacao_apikey: (webhooks as any).comunicacao_apikey ?? "",
       });
     }
   }, [webhooks]);
@@ -828,6 +832,41 @@ const Configuracoes = () => {
                   }
                   className="bg-muted/50"
                 />
+              </div>
+
+              <div className="pt-4 border-t border-border space-y-4">
+                <div>
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <MessageSquare className="h-5 w-5 text-secondary" />
+                    Comunicação
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    Dados enviados no payload de todos os webhooks acima.
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <Label>Instância</Label>
+                  <Input
+                    placeholder="nome-da-instancia"
+                    value={webhooksForm.comunicacao_instancia}
+                    onChange={(e) =>
+                      setWebhooksForm((p) => ({ ...p, comunicacao_instancia: e.target.value }))
+                    }
+                    className="bg-muted/50"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label>APIKEY</Label>
+                  <Input
+                    type="password"
+                    placeholder="sua-api-key"
+                    value={webhooksForm.comunicacao_apikey}
+                    onChange={(e) =>
+                      setWebhooksForm((p) => ({ ...p, comunicacao_apikey: e.target.value }))
+                    }
+                    className="bg-muted/50"
+                  />
+                </div>
               </div>
               <Button
                 onClick={() => webhooksMutation.mutate(webhooksForm)}
