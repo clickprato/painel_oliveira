@@ -53,17 +53,27 @@ export default function Reservas() {
     try {
       const { data: webhooks } = await supabase
         .from("webhooks_campanhas")
-        .select("webhook_reservas")
+        .select("webhook_reservas, comunicacao_instancia, comunicacao_apikey")
         .eq("id", 1)
         .maybeSingle();
 
-      const url = (webhooks as { webhook_reservas?: string } | null)?.webhook_reservas;
+      const w = webhooks as {
+        webhook_reservas?: string;
+        comunicacao_instancia?: string;
+        comunicacao_apikey?: string;
+      } | null;
+      const url = w?.webhook_reservas;
       if (!url) return;
 
       await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tipo: "reserva", ...reserva }),
+        body: JSON.stringify({
+          tipo: "reserva",
+          instancia: w?.comunicacao_instancia ?? null,
+          apikey: w?.comunicacao_apikey ?? null,
+          ...reserva,
+        }),
       });
     } catch (err) {
       console.error("Erro ao disparar webhook de reserva:", err);
