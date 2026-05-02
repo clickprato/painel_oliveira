@@ -133,6 +133,8 @@ const Configuracoes = () => {
         webhook_recuperacao: webhooks.webhook_recuperacao ?? "",
         webhook_aniversariantes: webhooks.webhook_aniversariantes ?? "",
         webhook_reservas: (webhooks as any).webhook_reservas ?? "",
+        comunicacao_instancia: (webhooks as any).comunicacao_instancia ?? "",
+        comunicacao_apikey: (webhooks as any).comunicacao_apikey ?? "",
       });
     }
   }, [webhooks]);
