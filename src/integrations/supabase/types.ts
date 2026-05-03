@@ -675,6 +675,8 @@ export type Database = {
           legenda: string | null
           legenda_ativa: boolean
           mensagem: string | null
+          mensagem_2: string | null
+          mensagem_3: string | null
           mensagem_ativa: boolean
           next_run_at: string | null
           promocao: string | null
@@ -700,6 +702,8 @@ export type Database = {
           legenda?: string | null
           legenda_ativa?: boolean
           mensagem?: string | null
+          mensagem_2?: string | null
+          mensagem_3?: string | null
           mensagem_ativa?: boolean
           next_run_at?: string | null
           promocao?: string | null
@@ -725,6 +729,8 @@ export type Database = {
           legenda?: string | null
           legenda_ativa?: boolean
           mensagem?: string | null
+          mensagem_2?: string | null
+          mensagem_3?: string | null
           mensagem_ativa?: boolean
           next_run_at?: string | null
           promocao?: string | null

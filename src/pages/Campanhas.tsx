@@ -83,6 +83,8 @@ const Campanhas = () => {
   // States for Recuperação de Clientes
   const [recuperacaoForm, setRecuperacaoForm] = useState({
     mensagem: "",
+    mensagem_2: "",
+    mensagem_3: "",
     mensagem_ativa: true,
     promocao: "",
     regras: "",
@@ -178,6 +180,8 @@ const Campanhas = () => {
     if (recuperacao) {
       setRecuperacaoForm({
         mensagem: recuperacao.mensagem || "",
+        mensagem_2: (recuperacao as any).mensagem_2 || "",
+        mensagem_3: (recuperacao as any).mensagem_3 || "",
         mensagem_ativa: (recuperacao as any).mensagem_ativa ?? true,
         promocao: recuperacao.promocao || "",
         regras: (recuperacao as any).regras || "",
@@ -555,7 +559,23 @@ const Campanhas = () => {
               onValueChange={(v) =>
                 setRecuperacaoForm((prev) => ({ ...prev, mensagem: v }))
               }
-              placeholder="Ex: Oi {nome}! Sentimos sua falta! Que tal voltar a pedir? Temos uma oferta especial para você..."
+              placeholder="Mensagem 1 - Ex: Oi {nome}! Sentimos sua falta!..."
+              className="bg-muted/50 min-h-[100px]"
+            />
+            <EmojiTextarea
+              value={recuperacaoForm.mensagem_2}
+              onValueChange={(v) =>
+                setRecuperacaoForm((prev) => ({ ...prev, mensagem_2: v }))
+              }
+              placeholder="Mensagem 2 (opcional)"
+              className="bg-muted/50 min-h-[100px]"
+            />
+            <EmojiTextarea
+              value={recuperacaoForm.mensagem_3}
+              onValueChange={(v) =>
+                setRecuperacaoForm((prev) => ({ ...prev, mensagem_3: v }))
+              }
+              placeholder="Mensagem 3 (opcional)"
               className="bg-muted/50 min-h-[100px]"
             />
           </div>
