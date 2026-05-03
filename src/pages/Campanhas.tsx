@@ -180,6 +180,8 @@ const Campanhas = () => {
     if (recuperacao) {
       setRecuperacaoForm({
         mensagem: recuperacao.mensagem || "",
+        mensagem_2: (recuperacao as any).mensagem_2 || "",
+        mensagem_3: (recuperacao as any).mensagem_3 || "",
         mensagem_ativa: (recuperacao as any).mensagem_ativa ?? true,
         promocao: recuperacao.promocao || "",
         regras: (recuperacao as any).regras || "",
