@@ -115,6 +115,33 @@ const Campanhas = () => {
   >(null);
   const [promoToDelete, setPromoToDelete] = useState<number | null>(null);
 
+  // Disparo manual
+  const [disparoManual, setDisparoManual] = useState<
+    | { origem: "promocoes_goodzap" | "recuperacao_clientes" | "promocao_aniversario"; id: number; nome: string }
+    | null
+  >(null);
+
+  const dispararManualMutation = useMutation({
+    mutationFn: async (params: { origem: string; id: number }) => {
+      const { data, error } = await supabase.functions.invoke("disparar-campanhas-cron", {
+        body: { origem: params.origem, id: params.id },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      setDisparoManual(null);
+      toast({ title: "Disparo enviado!", description: "Campanha disparada manualmente." });
+    },
+    onError: (e: any) => {
+      toast({
+        title: "Erro",
+        description: e?.message || "Falha ao disparar campanha.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const { data: promocoes, isLoading: loadingPromocoes } = useQuery({
     queryKey: ["promocoes_goodzap"],
     queryFn: async () => {
