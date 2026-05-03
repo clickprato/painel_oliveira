@@ -926,16 +926,33 @@ const Campanhas = () => {
             accentClass="neon-glow-magenta"
           />
 
-          <Button
-            onClick={() => saveAniversarioMutation.mutate()}
-            disabled={saveAniversarioMutation.isPending}
-            className="neon-glow-magenta"
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveAniversarioMutation.isPending
-              ? "Salvando..."
-              : "Salvar Campanha de Aniversário"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => saveAniversarioMutation.mutate()}
+              disabled={saveAniversarioMutation.isPending}
+              className="neon-glow-magenta"
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {saveAniversarioMutation.isPending
+                ? "Salvando..."
+                : "Salvar Campanha de Aniversário"}
+            </Button>
+            {aniversario?.id && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDisparoManual({
+                    origem: "promocao_aniversario",
+                    id: aniversario.id,
+                    nome: "Aniversariantes",
+                  })
+                }
+              >
+                <Send className="h-4 w-4 mr-2" />
+                Disparar Agora
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
