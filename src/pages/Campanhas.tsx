@@ -424,58 +424,74 @@ const Campanhas = () => {
                   key={promo.id}
                   className="p-4 rounded-lg bg-muted/30 border border-border/50 space-y-3"
                 >
-                  <div className="flex items-center justify-between gap-3 flex-wrap">
-                    <h4 className="font-medium flex-1 min-w-0 break-words">{promo.promocao}</h4>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <Switch
-                        checked={promo.ativa || false}
-                        onCheckedChange={(checked) =>
-                          togglePromoMutation.mutate({ id: promo.id, ativa: checked })
-                        }
-                      />
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => {
-                          setEditingPromo({
-                            id: promo.id,
-                            promocao: promo.promocao || "",
-                            regras: promo.regras || "",
-                            agenda: fromRow(promo),
-                            imagem_url: promo.imagem_url ?? null,
-                            imagem_ativa: !!promo.imagem_ativa,
-                            legenda: promo.legenda ?? "",
-                          });
-                          setPromoDialogOpen(true);
-                        }}
-                      >
-                        <Pencil className="h-4 w-4" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        title="Disparar agora"
-                        onClick={() =>
-                          setDisparoManual({
-                            origem: "promocoes_goodzap",
-                            id: promo.id,
-                            nome: promo.promocao || "Promoção",
-                          })
-                        }
-                      >
-                        <Send className="h-4 w-4 text-primary" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        onClick={() => setPromoToDelete(promo.id)}
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                  {/* Container Principal Ajustado para Mobile */}
+                  <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                    
+                    {/* Título da Promoção - Ocupa largura total no mobile */}
+                    <h4 className="font-medium flex-1 min-w-0 break-words text-base">
+                      {promo.promocao}
+                    </h4>
+
+                    {/* Botões e Switch - Ficam no topo no mobile */}
+                    <div className="flex items-center justify-between sm:justify-end gap-2 shrink-0 pb-2 sm:pb-0 border-b border-border/30 sm:border-0">
+                      <div className="flex items-center gap-2">
+                        <Switch
+                          checked={promo.ativa || false}
+                          onCheckedChange={(checked) =>
+                            togglePromoMutation.mutate({ id: promo.id, ativa: checked })
+                          }
+                        />
+                        <span className="text-xs text-muted-foreground sm:hidden">
+                          {promo.ativa ? "Ativa" : "Inativa"}
+                        </span>
+                      </div>
+                      
+                      <div className="flex items-center gap-1">
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => {
+                            setEditingPromo({
+                              id: promo.id,
+                              promocao: promo.promocao || "",
+                              regras: promo.regras || "",
+                              agenda: fromRow(promo),
+                              imagem_url: promo.imagem_url ?? null,
+                              imagem_ativa: !!promo.imagem_ativa,
+                              legenda: promo.legenda ?? "",
+                            });
+                            setPromoDialogOpen(true);
+                          }}
+                        >
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          title="Disparar agora"
+                          onClick={() =>
+                            setDisparoManual({
+                              origem: "promocoes_goodzap",
+                              id: promo.id,
+                              nome: promo.promocao || "Promoção",
+                            })
+                          }
+                        >
+                          <Send className="h-4 w-4 text-primary" />
+                        </Button>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => setPromoToDelete(promo.id)}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
                     </div>
                   </div>
+
                   {promo.regras && (
-                    <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words border-t border-border/10 pt-2 sm:border-0 sm:pt-0">
                       {promo.regras}
                     </p>
                   )}
