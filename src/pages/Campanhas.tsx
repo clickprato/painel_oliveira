@@ -1081,6 +1081,43 @@ const Campanhas = () => {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Disparo manual confirmation */}
+      <AlertDialog
+        open={disparoManual !== null}
+        onOpenChange={(open) => !open && setDisparoManual(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Disparar Campanha Agora?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {disparoManual
+                ? `A campanha "${disparoManual.nome}" será disparada manualmente agora para os destinatários configurados.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={dispararManualMutation.isPending}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={dispararManualMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (disparoManual) {
+                  dispararManualMutation.mutate({
+                    origem: disparoManual.origem,
+                    id: disparoManual.id,
+                  });
+                }
+              }}
+            >
+              <Send className="h-4 w-4 mr-2" />
+              {dispararManualMutation.isPending ? "Disparando..." : "Disparar Agora"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
