@@ -5,7 +5,7 @@ import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Gift, Users, Plus, Sparkles, Save, Calendar, Pencil, Trash2 } from "lucide-react";
+import { Megaphone, Gift, Users, Plus, Sparkles, Save, Calendar, Pencil, Trash2, Send } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -114,6 +114,33 @@ const Campanhas = () => {
     | null
   >(null);
   const [promoToDelete, setPromoToDelete] = useState<number | null>(null);
+
+  // Disparo manual
+  const [disparoManual, setDisparoManual] = useState<
+    | { origem: "promocoes_goodzap" | "recuperacao_clientes" | "promocao_aniversario"; id: number; nome: string }
+    | null
+  >(null);
+
+  const dispararManualMutation = useMutation({
+    mutationFn: async (params: { origem: string; id: number }) => {
+      const { data, error } = await supabase.functions.invoke("disparar-campanhas-cron", {
+        body: { origem: params.origem, id: params.id },
+      });
+      if (error) throw error;
+      return data;
+    },
+    onSuccess: () => {
+      setDisparoManual(null);
+      toast({ title: "Disparo enviado!", description: "Campanha disparada manualmente." });
+    },
+    onError: (e: any) => {
+      toast({
+        title: "Erro",
+        description: e?.message || "Falha ao disparar campanha.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const { data: promocoes, isLoading: loadingPromocoes } = useQuery({
     queryKey: ["promocoes_goodzap"],
@@ -427,6 +454,20 @@ const Campanhas = () => {
                       <Button
                         size="icon"
                         variant="ghost"
+                        title="Disparar agora"
+                        onClick={() =>
+                          setDisparoManual({
+                            origem: "promocoes_goodzap",
+                            id: promo.id,
+                            nome: promo.promocao || "Promoção",
+                          })
+                        }
+                      >
+                        <Send className="h-4 w-4 text-primary" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
                         onClick={() => setPromoToDelete(promo.id)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
@@ -666,16 +707,33 @@ const Campanhas = () => {
             accentClass="neon-glow-cyan"
           />
 
-          <Button
-            onClick={() => saveRecuperacaoMutation.mutate()}
-            disabled={saveRecuperacaoMutation.isPending}
-            className="neon-glow-cyan"
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveRecuperacaoMutation.isPending
-              ? "Salvando..."
-              : "Salvar Campanha de Recuperação"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => saveRecuperacaoMutation.mutate()}
+              disabled={saveRecuperacaoMutation.isPending}
+              className="neon-glow-cyan"
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {saveRecuperacaoMutation.isPending
+                ? "Salvando..."
+                : "Salvar Campanha de Recuperação"}
+            </Button>
+            {recuperacao?.id && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDisparoManual({
+                    origem: "recuperacao_clientes",
+                    id: recuperacao.id,
+                    nome: "Recuperação de Clientes",
+                  })
+                }
+              >
+                <Send className="h-4 w-4 mr-2" />
+                Disparar Agora
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -868,16 +926,33 @@ const Campanhas = () => {
             accentClass="neon-glow-magenta"
           />
 
-          <Button
-            onClick={() => saveAniversarioMutation.mutate()}
-            disabled={saveAniversarioMutation.isPending}
-            className="neon-glow-magenta"
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveAniversarioMutation.isPending
-              ? "Salvando..."
-              : "Salvar Campanha de Aniversário"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => saveAniversarioMutation.mutate()}
+              disabled={saveAniversarioMutation.isPending}
+              className="neon-glow-magenta"
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {saveAniversarioMutation.isPending
+                ? "Salvando..."
+                : "Salvar Campanha de Aniversário"}
+            </Button>
+            {aniversario?.id && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDisparoManual({
+                    origem: "promocao_aniversario",
+                    id: aniversario.id,
+                    nome: "Aniversariantes",
+                  })
+                }
+              >
+                <Send className="h-4 w-4 mr-2" />
+                Disparar Agora
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -1002,6 +1077,43 @@ const Campanhas = () => {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               Excluir
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Disparo manual confirmation */}
+      <AlertDialog
+        open={disparoManual !== null}
+        onOpenChange={(open) => !open && setDisparoManual(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Disparar Campanha Agora?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {disparoManual
+                ? `A campanha "${disparoManual.nome}" será disparada manualmente agora para os destinatários configurados.`
+                : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={dispararManualMutation.isPending}>
+              Cancelar
+            </AlertDialogCancel>
+            <AlertDialogAction
+              disabled={dispararManualMutation.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                if (disparoManual) {
+                  dispararManualMutation.mutate({
+                    origem: disparoManual.origem,
+                    id: disparoManual.id,
+                  });
+                }
+              }}
+            >
+              <Send className="h-4 w-4 mr-2" />
+              {dispararManualMutation.isPending ? "Disparando..." : "Disparar Agora"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

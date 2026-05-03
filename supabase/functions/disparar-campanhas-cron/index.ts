@@ -1,6 +1,7 @@
 // Edge Function: disparar-campanhas-cron
 // Lê agendamentos prontos (next_run_at <= now) das 3 tabelas de campanhas,
 // dispara o webhook configurado para cada tipo e recalcula o próximo next_run_at.
+// Também aceita disparo manual via body { origem, id }.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
@@ -39,6 +40,20 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
+  // Parse body para checar se é disparo manual
+  let manual: { origem?: Origem; id?: number } | null = null;
+  if (req.method === "POST") {
+    try {
+      const text = await req.text();
+      if (text) {
+        const parsed = JSON.parse(text);
+        if (parsed && parsed.origem) manual = parsed;
+      }
+    } catch (_) {
+      // ignore - assume cron sem body
+    }
+  }
+
   try {
     // 1) Buscar URLs dos webhooks
     const { data: webhooks, error: errWebhooks } = await supabase
@@ -48,14 +63,122 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (errWebhooks) throw errWebhooks;
 
-    // 2) Buscar disparos prontos
-    const { data: disparos, error: errDisparos } = await supabase.rpc(
-      "buscar_disparos_prontos",
-      { p_limite: 200 },
-    );
-    if (errDisparos) throw errDisparos;
+    let lista: Disparo[] = [];
 
-    const lista = (disparos ?? []) as Disparo[];
+    if (manual?.origem) {
+      // Construir disparos manualmente usando buscar_disparos_prontos like logic
+      // Mais simples: buscar a linha e montar payload genérico via select * 
+      const { data: row, error: errRow } = await supabase
+        .from(manual.origem)
+        .select("*")
+        .eq("id", manual.id!)
+        .maybeSingle();
+      if (errRow) throw errRow;
+      if (!row) {
+        return new Response(
+          JSON.stringify({ error: "Registro não encontrado" }),
+          { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 404 },
+        );
+      }
+
+      // Mapeamento espelhando buscar_disparos_prontos
+      let dados: Record<string, unknown> = {};
+      const r: any = row;
+      if (manual.origem === "promocoes_goodzap") {
+        dados = {
+          id: r.id,
+          created_at: r.created_at,
+          tipo: "promocao",
+          promocao: r.promocao,
+          regras: r.regras,
+          ativa: r.ativa,
+          imagem_promocao: r.imagem_promocao,
+          imagem_promocao_ativa: r.imagem_ativa ? "ativa" : "desativada",
+          imagem_promocao_ativa_url: r.imagem_url,
+          legenda: r.legenda,
+          agendamento_ativo: r.agendamento_ativo,
+          agendamento_tipo: r.agendamento_tipo,
+          agendamento_data_inicio: r.agendamento_data_inicio,
+          agendamento_data_final: r.agendamento_data_final,
+          agendamento_dias_semana: r.agendamento_dias_semana,
+          agendamento_horarios: r.agendamento_horarios,
+          agendamento_timezone: r.agendamento_timezone,
+        };
+      } else if (manual.origem === "recuperacao_clientes") {
+        dados = {
+          id: r.id,
+          created_at: r.created_at,
+          tipo: "recuperacao",
+          data_inicio: r.data_inicio,
+          data_final: r.data_final,
+          status: r.status,
+          msg1: r.mensagem,
+          msg2: r.mensagem_2,
+          msg3: r.mensagem_3,
+          mensagem: r.mensagem,
+          mensagem_ativa: r.mensagem_ativa ? "ativa" : "desativada",
+          promocao: r.promocao,
+          ativa_promocao: r.ativa_promocao,
+          regras: r.regras,
+          imagem_recuperacao_clientes: r.imagem_ativa ? "ativa" : "desativada",
+          imagem_recuperacao_clientes_url: r.imagem_url,
+          legenda: r.legenda,
+          legenda_ativa: r.legenda_ativa ? "ativa" : "desativada",
+          agendamento_ativo: r.agendamento_ativo,
+          agendamento_tipo: r.agendamento_tipo,
+          agendamento_data_inicio: r.agendamento_data_inicio,
+          agendamento_data_final: r.agendamento_data_final,
+          agendamento_dias_semana: r.agendamento_dias_semana,
+          agendamento_horarios: r.agendamento_horarios,
+          agendamento_timezone: r.agendamento_timezone,
+        };
+      } else {
+        dados = {
+          id: r.id,
+          created_at: r.created_at,
+          tipo: "aniversario",
+          status: r.status,
+          quant_msg: r.quant_msg,
+          mensagem_1: r.mensagem_1,
+          mensagem_2: r.mensagem_2,
+          mensagem_3: r.mensagem_3,
+          enviado: r.enviado,
+          imagem_aniversario_1: r.imagem_1_ativa ? "ativa" : "desativada",
+          imagem_aniversario_1_url: r.imagem_1_url,
+          legenda_1: r.legenda_1,
+          imagem_aniversario_2: r.imagem_2_ativa ? "ativa" : "desativada",
+          imagem_aniversario_2_url: r.imagem_2_url,
+          legenda_2: r.legenda_2,
+          imagem_aniversario_3: r.imagem_3_ativa ? "ativa" : "desativada",
+          imagem_aniversario_3_url: r.imagem_3_url,
+          legenda_3: r.legenda_3,
+          agendamento_ativo: r.agendamento_ativo,
+          agendamento_tipo: r.agendamento_tipo,
+          agendamento_data_inicio: r.agendamento_data_inicio,
+          agendamento_data_final: r.agendamento_data_final,
+          agendamento_dias_semana: r.agendamento_dias_semana,
+          agendamento_horarios: r.agendamento_horarios,
+          agendamento_timezone: r.agendamento_timezone,
+        };
+      }
+
+      lista = [{
+        origem: manual.origem,
+        id: r.id,
+        next_run_at: r.next_run_at ?? new Date().toISOString(),
+        dados,
+      }];
+    } else {
+      // 2) Buscar disparos prontos (cron)
+      const { data: disparos, error: errDisparos } = await supabase.rpc(
+        "buscar_disparos_prontos",
+        { p_limite: 200 },
+      );
+      if (errDisparos) throw errDisparos;
+      lista = (disparos ?? []) as Disparo[];
+    }
+
+    const tipoDisparo = manual ? "disparo_manual" : "agendado";
 
     const resultados: Array<{
       origem: string;
@@ -81,6 +204,7 @@ Deno.serve(async (req) => {
       const payload = {
         origem: d.origem,
         id: d.id,
+        tipo_disparo: tipoDisparo,
         disparado_em: new Date().toISOString(),
         agendado_para: d.next_run_at,
         instancia: (webhooks as Record<string, string | null> | null)?.comunicacao_instancia ?? null,
@@ -96,11 +220,9 @@ Deno.serve(async (req) => {
         });
 
         const ok = resp.ok;
-        await resp.text(); // consumir body
+        await resp.text();
 
         // Atualiza ultimo_disparo_at e força recálculo de next_run_at via trigger
-        // (UPDATE em qualquer coluna de agendamento dispara tg_atualizar_next_run_at;
-        //  para garantir, lemos os campos atuais e os reescrevemos)
         const { data: row, error: errRow } = await supabase
           .from(d.origem)
           .select(
@@ -115,7 +237,6 @@ Deno.serve(async (req) => {
           ultimo_disparo_at: new Date().toISOString(),
         };
         if (row) {
-          // Reescreve os mesmos valores para acionar o trigger e recalcular next_run_at
           Object.assign(updatePayload, row);
         }
 
@@ -129,7 +250,7 @@ Deno.serve(async (req) => {
           origem: d.origem,
           id: d.id,
           status: ok ? "ok" : "erro",
-          detalhe: ok ? `HTTP ${resp.status}` : `HTTP ${resp.status}`,
+          detalhe: `HTTP ${resp.status}`,
         });
       } catch (e) {
         resultados.push({
@@ -144,6 +265,7 @@ Deno.serve(async (req) => {
     return new Response(
       JSON.stringify({
         total: lista.length,
+        tipo_disparo: tipoDisparo,
         resultados,
         executed_at: new Date().toISOString(),
       }),
