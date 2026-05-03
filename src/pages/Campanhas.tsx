@@ -454,6 +454,20 @@ const Campanhas = () => {
                       <Button
                         size="icon"
                         variant="ghost"
+                        title="Disparar agora"
+                        onClick={() =>
+                          setDisparoManual({
+                            origem: "promocoes_goodzap",
+                            id: promo.id,
+                            nome: promo.promocao || "Promoção",
+                          })
+                        }
+                      >
+                        <Send className="h-4 w-4 text-primary" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
                         onClick={() => setPromoToDelete(promo.id)}
                       >
                         <Trash2 className="h-4 w-4 text-destructive" />
