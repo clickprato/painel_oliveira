@@ -83,6 +83,8 @@ const Campanhas = () => {
   // States for Recuperação de Clientes
   const [recuperacaoForm, setRecuperacaoForm] = useState({
     mensagem: "",
+    mensagem_2: "",
+    mensagem_3: "",
     mensagem_ativa: true,
     promocao: "",
     regras: "",
