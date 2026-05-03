@@ -559,7 +559,23 @@ const Campanhas = () => {
               onValueChange={(v) =>
                 setRecuperacaoForm((prev) => ({ ...prev, mensagem: v }))
               }
-              placeholder="Ex: Oi {nome}! Sentimos sua falta! Que tal voltar a pedir? Temos uma oferta especial para você..."
+              placeholder="Mensagem 1 - Ex: Oi {nome}! Sentimos sua falta!..."
+              className="bg-muted/50 min-h-[100px]"
+            />
+            <EmojiTextarea
+              value={recuperacaoForm.mensagem_2}
+              onValueChange={(v) =>
+                setRecuperacaoForm((prev) => ({ ...prev, mensagem_2: v }))
+              }
+              placeholder="Mensagem 2 (opcional)"
+              className="bg-muted/50 min-h-[100px]"
+            />
+            <EmojiTextarea
+              value={recuperacaoForm.mensagem_3}
+              onValueChange={(v) =>
+                setRecuperacaoForm((prev) => ({ ...prev, mensagem_3: v }))
+              }
+              placeholder="Mensagem 3 (opcional)"
               className="bg-muted/50 min-h-[100px]"
             />
           </div>
