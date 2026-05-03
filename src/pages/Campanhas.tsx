@@ -707,16 +707,33 @@ const Campanhas = () => {
             accentClass="neon-glow-cyan"
           />
 
-          <Button
-            onClick={() => saveRecuperacaoMutation.mutate()}
-            disabled={saveRecuperacaoMutation.isPending}
-            className="neon-glow-cyan"
-          >
-            <Save className="h-4 w-4 mr-2" />
-            {saveRecuperacaoMutation.isPending
-              ? "Salvando..."
-              : "Salvar Campanha de Recuperação"}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => saveRecuperacaoMutation.mutate()}
+              disabled={saveRecuperacaoMutation.isPending}
+              className="neon-glow-cyan"
+            >
+              <Save className="h-4 w-4 mr-2" />
+              {saveRecuperacaoMutation.isPending
+                ? "Salvando..."
+                : "Salvar Campanha de Recuperação"}
+            </Button>
+            {recuperacao?.id && (
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDisparoManual({
+                    origem: "recuperacao_clientes",
+                    id: recuperacao.id,
+                    nome: "Recuperação de Clientes",
+                  })
+                }
+              >
+                <Send className="h-4 w-4 mr-2" />
+                Disparar Agora
+              </Button>
+            )}
+          </div>
         </CardContent>
       </Card>
 
